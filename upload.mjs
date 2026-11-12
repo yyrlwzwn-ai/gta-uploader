@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+// Uploads one video to YouTube and Instagram (Reels). No dependencies, needs Node 18+.
+// Usage: node upload.mjs <video.mp4> [--title "..."] [--caption "..."]
+//        [--only youtube|instagram] [--private] [--video-url https://...] [--yes]
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import { exec } from 'node:child_process';
+import readline from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const GV = 'v25.0';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--yes' || a === '--private' || a === '--next') out[a.slice(2)] = true;
+    else if (a.startsWith('--')) out[a.slice(2)] = argv[++i];
+    else out._.push(a);
+  }
+  return out;
+}
+
+async function ask(q) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const a = await rl.question(q);
+  rl.close();
+  return a.trim();
+}
+
+async function jfetch(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); } catch { j = null; }
+  if (!r.ok || (j && j.error)) {
+    const m = j?.error?.message || j?.error_description || j?.debug_info?.message || text.slice(0, 400);
+    throw new Error(`${r.status} ${m}`);
+  }
+  return j ?? {};
+}
+
+// ---------------- YouTube ----------------
+async function ytAccessToken() {
+  const csPath = path.join(DIR, 'client_secret.json');
+  if (!fs.existsSync(csPath)) throw new Error('client_secret.json is missing from the script folder');
+  const raw = JSON.parse(fs.readFileSync(csPath, 'utf8').replace(/^\uFEFF/, '').trim());
+  const cs = raw.installed || raw.web;
+  const tokFile = path.join(DIR, 'youtube_token.json');
+  const tokenCall = (params) => jfetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: cs.client_id, client_secret: cs.client_secret, ...params }),
+  });
+
+  if (fs.existsSync(tokFile)) {
+    try {
+      const saved = JSON.parse(fs.readFileSync(tokFile, 'utf8').replace(/^\uFEFF/, '').trim());
+      const j = await tokenCall({ refresh_token: saved.refresh_token, grant_type: 'refresh_token' });
+      if (j.access_token) return j.access_token;
+    } catch {
+      console.log('  Saved YouTube login expired - logging in again.');
+    }
+  }
+
+  const state = crypto.randomBytes(12).toString('hex');
+  const { code, redirect } = await new Promise((resolve, reject) => {
+    let redirect;
+    const srv = http.createServer((req, res) => {
+      const u = new URL(req.url, 'http://127.0.0.1');
+      const code = u.searchParams.get('code');
+      const err = u.searchParams.get('error');
+      if (!code && !err) { res.writeHead(404); res.end(); return; }
+      const ok = code && u.searchParams.get('state') === state;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(ok ? '<h2>YouTube connected. You can close this tab.</h2>' : '<h2>Login failed. Go back to the terminal.</h2>');
+      srv.close();
+      ok ? resolve({ code, redirect }) : reject(new Error('Google login was cancelled or failed'));
+    });
+    setTimeout(() => { srv.close(); reject(new Error('YouTube login is needed - run upload-next.bat by hand and log in')); }, 180000).unref();
+    srv.listen(0, '127.0.0.1', () => {
+      redirect = `http://127.0.0.1:${srv.address().port}`;
+      const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+        client_id: cs.client_id,
+        redirect_uri: redirect,
+        response_type: 'code',
+        scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
+        access_type: 'offline',
+        prompt: 'consent',
+        state,
+      });
+      console.log('  Opening the browser for Google login. If it does not open, paste this link:\n  ' + url + '\n');
+      const cmd = process.platform === 'win32' ? `start "" "${url}"`
+        : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+      exec(cmd, () => {});
+    });
+  });
+
+  const j = await tokenCall({ code, redirect_uri: redirect, grant_type: 'authorization_code' });
+  if (j.refresh_token) fs.writeFileSync(tokFile, JSON.stringify({ refresh_token: j.refresh_token }, null, 2));
+  return j.access_token;
+}
+
+async function uploadYouTube({ file, title, description, privacy }) {
+  const at = await ytAccessToken();
+  const buf = fs.readFileSync(file);
+  const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${at}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Type': 'video/mp4',
+      'X-Upload-Content-Length': String(buf.length),
+    },
+    body: JSON.stringify({
+      snippet: { title: title.slice(0, 100), description, categoryId: '20' },
+      status: { privacyStatus: privacy, selfDeclaredMadeForKids: false },
+    }),
+  });
+  if (!init.ok) throw new Error(`${init.status} ${(await init.text()).slice(0, 400)}`);
+  const loc = init.headers.get('location');
+  console.log('  Uploading file to YouTube...');
+  const done = await jfetch(loc, { method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: buf });
+  let actual = done.status?.privacyStatus;
+  try {
+    await sleep(4000);
+    const chk = await jfetch(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${done.id}`, { headers: { Authorization: `Bearer ${at}` } });
+    actual = chk.items?.[0]?.status?.privacyStatus || actual;
+  } catch { /* keep the status from the upload response */ }
+  return { url: `https://youtu.be/${done.id}`, privacy: actual };
+}
+
+// ---------------- Instagram ----------------
+async function igResolve(token, cfgId) {
+  const h = { Authorization: `Bearer ${token}` };
+  let e1;
+  try {
+    const j = await jfetch(`https://graph.instagram.com/${GV}/me?fields=user_id,username`, { headers: h });
+    return { host: 'https://graph.instagram.com', id: j.user_id || j.id, username: j.username };
+  } catch (e) { e1 = e; }
+  try {
+    const j = await jfetch(`https://graph.facebook.com/${GV}/${cfgId}?fields=username`, { headers: h });
+    return { host: 'https://graph.facebook.com', id: cfgId, username: j.username };
+  } catch (e2) {
+    throw new Error(`token check failed.\n    instagram host: ${e1.message}\n    facebook host: ${e2.message}`);
+  }
+}
+
+async function uploadInstagram({ file, caption, token, cfgId, videoUrl }) {
+  const acct = await igResolve(token, cfgId);
+  console.log(`  Instagram account: @${acct.username}`);
+  const h = { Authorization: `Bearer ${token}` };
+  const base = `${acct.host}/${GV}`;
+  let containerId;
+
+  if (videoUrl) {
+    const c = await jfetch(`${base}/${acct.id}/media`, { method: 'POST', headers: h, body: new URLSearchParams({ media_type: 'REELS', video_url: videoUrl, caption }) });
+    containerId = c.id;
+  } else {
+    try {
+      const c = await jfetch(`${base}/${acct.id}/media`, { method: 'POST', headers: h, body: new URLSearchParams({ media_type: 'REELS', upload_type: 'resumable', caption }) });
+      containerId = c.id;
+      const buf = fs.readFileSync(file);
+      console.log('  Uploading file to Instagram...');
+      await jfetch(`https://rupload.facebook.com/ig-api-upload/${GV}/${containerId}`, {
+        method: 'POST',
+        headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(buf.length) },
+        body: buf,
+      });
+    } catch (e) {
+      throw new Error(`direct file upload was refused (${e.message}).\n    Instagram may require a public link for this token: run again with --video-url "https://...mp4"`);
+    }
+  }
+
+  console.log('  Waiting for Instagram to process the video...');
+  for (let i = 0; i < 40; i++) {
+    const s = await jfetch(`${base}/${containerId}?fields=status_code,status`, { headers: h });
+    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`processing failed: ${s.status || s.status_code}`);
+    if (i === 39) throw new Error('processing timed out after 5 minutes');
+    await sleep(8000);
+  }
+  const pub = await jfetch(`${base}/${acct.id}/media_publish`, { method: 'POST', headers: h, body: new URLSearchParams({ creation_id: containerId }) });
+  let url = '(published, id ' + pub.id + ')';
+  try { url = (await jfetch(`${base}/${pub.id}?fields=permalink`, { headers: h })).permalink || url; } catch { /* link is optional */ }
+  return { url };
+}
+
+// ---------------- queue mode ----------------
+function log(line) {
+  console.log(line);
+  fs.appendFileSync(path.join(DIR, 'log.txt'), `[${new Date().toLocaleString('sv-SE')}] ${line}\n`);
+}
+
+// Takes the first video in the "queue" folder, uploads it, and moves it to "posted".
+async function runNextInner(cfg) {
+  const Q = path.join(DIR, 'queue'), P = path.join(DIR, 'posted'), F = path.join(DIR, 'failed');
+  for (const d of [Q, P, F]) fs.mkdirSync(d, { recursive: true });
+  const statusFile = path.join(DIR, 'status.txt');
+  if (fs.existsSync(statusFile) && /paused/i.test(fs.readFileSync(statusFile, 'utf8'))) {
+    log('Uploads are PAUSED (status.txt says "paused") - nothing was uploaded.');
+    return;
+  }
+  const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f)).sort();
+  if (!vids.length) { log('Queue is empty - nothing to upload.'); return; }
+  const name = vids[0];
+  const stem = name.replace(/\.[^.]+$/, '');
+  const file = path.join(Q, name);
+  const readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')) : d);
+  const statePath = path.join(Q, stem + '.state.json');
+  const meta = readJson(path.join(Q, stem + '.json'), {});
+  const state = readJson(statePath, { attempts: 0 });
+  const moveAll = (dest) => {
+    for (const f of [name, stem + '.json', stem + '.state.json']) {
+      if (fs.existsSync(path.join(Q, f))) fs.renameSync(path.join(Q, f), path.join(dest, f));
+    }
+  };
+  if (!meta.title) { log(`${name}: no title file (${stem}.json) - moved to "failed"`); moveAll(F); return; }
+
+  if ((meta.skip || []).includes('youtube') && (meta.skip || []).includes('instagram')) {
+    moveAll(P);
+    log(`${name}: marked "do not upload" - moved to "posted" without uploading.`);
+    return runNextInner(cfg);
+  }
+
+  let title = meta.title;
+  if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
+  const caption = meta.caption || title;
+  const skip = meta.skip || [];
+  state.attempts = (state.attempts || 0) + 1;
+  log(`--- ${name} (attempt ${state.attempts}) ---`);
+
+  if (!state.youtube && !skip.includes('youtube')) {
+    try {
+      const r = await uploadYouTube({ file, title, description: caption, privacy: cfg.youtube?.privacy || 'public' });
+      state.youtube = r.url;
+      log(`YouTube:   OK  ${r.url}  (visibility: ${r.privacy})`);
+    } catch (e) { log(`YouTube:   FAILED - ${e.message}`); }
+  }
+  if (!state.instagram && !skip.includes('instagram')) {
+    try {
+      const token = cfg.instagram?.access_token;
+      if (!token || token.startsWith('PASTE_')) throw new Error('Instagram token is missing in config.json');
+      const r = await uploadInstagram({ file, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
+      state.instagram = r.url;
+      log(`Instagram: OK  ${r.url}`);
+    } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
+  }
+
+  const done = (state.youtube || skip.includes('youtube')) && (state.instagram || skip.includes('instagram'));
+  fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+  if (done) { moveAll(P); log(`Done - moved to "posted". ${vids.length - 1} video(s) left in the queue.`); }
+  else if (state.attempts >= 3) { moveAll(F); log('Failed 3 times - moved to "failed".'); }
+  else log('Not finished - will try the missing platform again on the next run.');
+}
+
+// Only one upload run at a time (two scheduled runs can start together after the PC was off).
+async function runNext(cfg) {
+  const lock = path.join(DIR, 'upload.lock');
+  if (fs.existsSync(lock) && Date.now() - fs.statSync(lock).mtimeMs < 30 * 60 * 1000) {
+    log('Another upload run is already in progress - this one was skipped.');
+    return;
+  }
+  fs.writeFileSync(lock, String(process.pid));
+  try { await runNextInner(cfg); } finally { try { fs.unlinkSync(lock); } catch { /* already gone */ } }
+}
+
+// ---------------- main ----------------
+async function main() {
+  if (Number(process.versions.node.split('.')[0]) < 18) throw new Error('Node 18 or newer is required');
+  const args = parseArgs(process.argv.slice(2));
+  if (args.next) {
+    await runNext(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
+    return;
+  }
+  const file = args._[0];
+  if (!file) {
+    console.log('Usage: node upload.mjs <video.mp4> [--title "..."] [--caption "..."] [--only youtube|instagram] [--private] [--video-url URL] [--yes]');
+    process.exit(1);
+  }
+  if (!fs.existsSync(file)) throw new Error(`File not found: ${file}`);
+  const cfg = JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim());
+
+  // Optional ready-made text: a .json file with the same name as the video ({"title": "...", "caption": "..."}).
+  const metaPath = args.meta || file.replace(/\.[^.\\/]+$/, '') + '.json';
+  const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8').replace(/^\uFEFF/, '')) : {};
+  let title = args.title ?? meta.title ?? await ask('Title (YouTube): ');
+  if (!title) throw new Error('A title is required');
+  const caption = args.caption ?? meta.caption ?? ((await ask('Caption / description (Enter = same as title): ')) || cfg.default_caption || title);
+  if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
+  const privacy = args.private ? 'private' : (cfg.youtube?.privacy || 'public');
+  const doYT = !args.only || args.only === 'youtube';
+  const doIG = !args.only || args.only === 'instagram';
+  const sizeMB = (fs.statSync(file).size / 1048576).toFixed(1);
+
+  console.log('\n--------------------------------------------');
+  console.log(`File:     ${path.basename(file)} (${sizeMB} MB)`);
+  console.log(`Title:    ${title}`);
+  console.log(`Caption:  ${caption}`);
+  console.log(`Targets:  ${[doYT && `YouTube (${privacy})`, doIG && 'Instagram Reels'].filter(Boolean).join(' + ')}`);
+  console.log('--------------------------------------------');
+  if (!args.yes) {
+    const ok = (await ask('Publish now? (y/n): ')).toLowerCase();
+    if (ok !== 'y' && ok !== 'yes') { console.log('Cancelled. Nothing was published.'); return; }
+  }
+
+  const results = [];
+  if (doYT) {
+    console.log('\n[YouTube]');
+    try {
+      const r = await uploadYouTube({ file, title, description: caption, privacy });
+      results.push(`YouTube:   OK  ${r.url}  (visibility: ${r.privacy})`);
+      if (privacy === 'public' && r.privacy !== 'public') results.push('           Note: YouTube kept it non-public. Unverified API projects are locked to private.');
+    } catch (e) { results.push(`YouTube:   FAILED - ${e.message}`); }
+  }
+  if (doIG) {
+    console.log('\n[Instagram]');
+    try {
+      const token = cfg.instagram?.access_token;
+      if (!token || token.startsWith('PASTE_')) throw new Error('paste your Instagram token into config.json first');
+      const r = await uploadInstagram({ file, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: args['video-url'] });
+      results.push(`Instagram: OK  ${r.url}`);
+    } catch (e) { results.push(`Instagram: FAILED - ${e.message}`); }
+  }
+  console.log('\n============ RESULT ============');
+  for (const r of results) console.log(r);
+}
+
+main().catch((e) => { console.error('\nError: ' + e.message); process.exit(1); });
