@@ -7,3 +7,7 @@
 [2026-11-12 12:10:47] --- 002-gta6-wanted-system.mp4 (attempt 2) ---
 [2026-11-12 12:11:20] Instagram: OK  https://www.instagram.com/reel/DfpBnCZieKm/
 [2026-11-12 12:11:20] Done - moved to "posted". 8 video(s) left in the queue.
+[2026-11-12 12:46:14] --- 003-13-years-of-gta5.mp4 (attempt 1) ---
+[2026-11-12 12:46:20] YouTube:   OK  https://youtu.be/m1dbxs3cEhc  (visibility: public)
+[2026-11-12 12:47:48] Instagram: OK  https://www.instagram.com/reel/DfpFyHMDgt_/
+[2026-11-12 12:47:48] Done - moved to "posted". 7 video(s) left in the queue.
