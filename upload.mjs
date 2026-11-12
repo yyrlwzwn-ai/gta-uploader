@@ -217,6 +217,15 @@ async function runNextInner(cfg) {
   }
   const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f)).sort();
   if (!vids.length) { log('Queue is empty - nothing to upload.'); return; }
+  // A scheduled run that GitHub started late must not upload a second video right after another one.
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && fs.existsSync(path.join(DIR, 'log.txt'))) {
+    const done = fs.readFileSync(path.join(DIR, 'log.txt'), 'utf8').split('\n').filter((l) => / Done - moved/.test(l)).pop();
+    const m = done && done.match(/^\[(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\]/);
+    if (m) {
+      const hours = (Date.now() - Date.parse(`${m[1]}T${m[2]}Z`)) / 3600000;
+      if (hours < 3) { log(`Last upload was ${hours.toFixed(1)} hours ago - skipping this run so two videos don't go up back to back.`); return; }
+    }
+  }
   const name = vids[0];
   const stem = name.replace(/\.[^.]+$/, '');
   const file = path.join(Q, name);
