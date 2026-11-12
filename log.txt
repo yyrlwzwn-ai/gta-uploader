@@ -11,3 +11,7 @@
 [2026-11-12 12:46:20] YouTube:   OK  https://youtu.be/m1dbxs3cEhc  (visibility: public)
 [2026-11-12 12:47:48] Instagram: OK  https://www.instagram.com/reel/DfpFyHMDgt_/
 [2026-11-12 12:47:48] Done - moved to "posted". 7 video(s) left in the queue.
+[2026-11-12 17:45:21] --- 201-gta5-passes-the-torch.mp4 (attempt 1) ---
+[2026-11-12 17:45:27] YouTube:   OK  https://youtu.be/DYo5hVoBvYs  (visibility: public)
+[2026-11-12 17:46:05] Instagram: OK  https://www.instagram.com/reel/Dfpn6bIkaTq/
+[2026-11-12 17:46:05] Done - moved to "posted". 29 video(s) left in the queue.
