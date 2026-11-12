@@ -4,3 +4,6 @@
 [2026-11-12 12:09:58] Instagram: FAILED - direct file upload was refused (400 Request processing failed).
     Instagram may require a public link for this token: run again with --video-url "https://...mp4"
 [2026-11-12 12:09:58] Not finished - will try the missing platform again on the next run.
+[2026-11-12 12:10:47] --- 002-gta6-wanted-system.mp4 (attempt 2) ---
+[2026-11-12 12:11:20] Instagram: OK  https://www.instagram.com/reel/DfpBnCZieKm/
+[2026-11-12 12:11:20] Done - moved to "posted". 8 video(s) left in the queue.
