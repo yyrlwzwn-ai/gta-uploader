@@ -1,1 +1,6 @@
 [2026-11-12 07:05:59] Queue is empty - nothing to upload.
+[2026-11-12 12:09:16] --- 002-gta6-wanted-system.mp4 (attempt 1) ---
+[2026-11-12 12:09:22] YouTube:   OK  https://youtu.be/5hcB55gnmRs  (visibility: public)
+[2026-11-12 12:09:58] Instagram: FAILED - direct file upload was refused (400 Request processing failed).
+    Instagram may require a public link for this token: run again with --video-url "https://...mp4"
+[2026-11-12 12:09:58] Not finished - will try the missing platform again on the next run.
