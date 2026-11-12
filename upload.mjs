@@ -149,7 +149,18 @@ async function igResolve(token, cfgId) {
   }
 }
 
-async function uploadInstagram({ file, caption, token, cfgId, videoUrl }) {
+async function uploadInstagram(opts) {
+  // Instagram sometimes answers a valid upload with a temporary error, so try once more after a short wait.
+  try {
+    return await uploadInstagramOnce(opts);
+  } catch (e) {
+    console.log(`  Instagram failed (${e.message.split('\n')[0]}) - retrying in 20 seconds...`);
+    await sleep(20000);
+    return await uploadInstagramOnce(opts);
+  }
+}
+
+async function uploadInstagramOnce({ file, caption, token, cfgId, videoUrl }) {
   const acct = await igResolve(token, cfgId);
   console.log(`  Instagram account: @${acct.username}`);
   const h = { Authorization: `Bearer ${token}` };
