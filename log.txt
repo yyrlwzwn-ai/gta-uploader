@@ -15,3 +15,8 @@
 [2026-11-12 17:45:27] YouTube:   OK  https://youtu.be/DYo5hVoBvYs  (visibility: public)
 [2026-11-12 17:46:05] Instagram: OK  https://www.instagram.com/reel/Dfpn6bIkaTq/
 [2026-11-12 17:46:05] Done - moved to "posted". 29 video(s) left in the queue.
+[2026-11-13 08:10:15] --- 202-jason-and-lucia-together.mp4 (attempt 1) ---
+[2026-11-13 08:10:21] YouTube:   OK  https://youtu.be/pz2MF-Zt_PM  (visibility: public)
+[2026-11-13 08:11:50] Instagram: FAILED - direct file upload was refused (400 Request processing failed).
+    Instagram may require a public link for this token: run again with --video-url "https://...mp4"
+[2026-11-13 08:11:50] Not finished - will try the missing platform again on the next run.
