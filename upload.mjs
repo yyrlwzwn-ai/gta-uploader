@@ -288,10 +288,41 @@ async function runNext(cfg) {
   try { await runNextInner(cfg); } finally { try { fs.unlinkSync(lock); } catch { /* already gone */ } }
 }
 
+// Diagnostic only: shows Instagram's raw answers for each step, never publishes.
+async function igDebug(cfg) {
+  const token = cfg.instagram.access_token;
+  const acct = await igResolve(token, cfg.instagram.ig_user_id);
+  console.log('host', acct.host, 'user', acct.username);
+  const h = { Authorization: `Bearer ${token}` };
+  const base = `${acct.host}/${GV}`;
+  const files = fs.readFileSync(path.join(DIR, 'ig-debug.txt'), 'utf8').split('\n').map((x) => x.trim()).filter(Boolean);
+  for (const f of files) {
+    const file = path.join(DIR, f);
+    const buf = fs.readFileSync(file);
+    console.log(`\n=== ${f} (${buf.length} bytes)`);
+    const r1 = await fetch(`${base}/${acct.id}/media`, { method: 'POST', headers: h, body: new URLSearchParams({ media_type: 'REELS', upload_type: 'resumable', caption: 'test' }) });
+    const t1 = await r1.text(); console.log('create', r1.status, t1.slice(0, 600));
+    let id; try { id = JSON.parse(t1).id; } catch { /* no id */ }
+    if (!id) continue;
+    const r2 = await fetch(`https://rupload.facebook.com/ig-api-upload/${GV}/${id}`, { method: 'POST', headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(buf.length) }, body: buf });
+    console.log('rupload', r2.status, (await r2.text()).slice(0, 800));
+    for (let i = 0; i < 12; i++) {
+      await sleep(8000);
+      const r3 = await fetch(`${base}/${id}?fields=status_code,status`, { headers: h });
+      const t3 = await r3.text(); console.log('status', t3.slice(0, 400));
+      if (/FINISHED|ERROR|EXPIRED/.test(t3)) break;
+    }
+  }
+}
+
 // ---------------- main ----------------
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 18) throw new Error('Node 18 or newer is required');
   const args = parseArgs(process.argv.slice(2));
+  if (args.next && fs.existsSync(path.join(DIR, 'ig-debug.txt'))) {
+    await igDebug(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
+    return;
+  }
   if (args.next) {
     await runNext(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
     return;
