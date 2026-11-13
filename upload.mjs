@@ -221,7 +221,7 @@ async function runNextInner(cfg) {
     log('Uploads are PAUSED (status.txt says "paused") - nothing was uploaded.');
     return;
   }
-  const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f)).sort();
+  const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f) && !/\.ig\.mp4$/i.test(f)).sort();
   if (!vids.length) { log('Queue is empty - nothing to upload.'); return; }
   // A scheduled run that GitHub started late must not upload a second video right after another one.
   if (process.env.GITHUB_EVENT_NAME === 'schedule' && !cfg._chained && fs.existsSync(path.join(DIR, 'log.txt'))) {
@@ -240,7 +240,7 @@ async function runNextInner(cfg) {
   const meta = readJson(path.join(Q, stem + '.json'), {});
   const state = readJson(statePath, { attempts: 0 });
   const moveAll = (dest) => {
-    for (const f of [name, stem + '.json', stem + '.state.json']) {
+    for (const f of [name, stem + '.ig.mp4', stem + '.json', stem + '.state.json']) {
       if (fs.existsSync(path.join(Q, f))) fs.renameSync(path.join(Q, f), path.join(dest, f));
     }
   };
@@ -270,7 +270,8 @@ async function runNextInner(cfg) {
     try {
       const token = cfg.instagram?.access_token;
       if (!token || token.startsWith('PASTE_')) throw new Error('Instagram token is missing in config.json');
-      const r = await uploadInstagram({ file, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
+      const igFile = fs.existsSync(path.join(Q, stem + '.ig.mp4')) ? path.join(Q, stem + '.ig.mp4') : file;
+      const r = await uploadInstagram({ file: igFile, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
       state.instagram = r.url;
       log(`Instagram: OK  ${r.url}`);
     } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
