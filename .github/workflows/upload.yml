@@ -2,9 +2,9 @@ name: Upload next video
 
 on:
   schedule:
-    - cron: '0 7 * * *'    # 09:00 Israel time (winter clock)
-    - cron: '0 12 * * *'   # 14:00
-    - cron: '0 17 * * *'   # 19:00
+    - cron: '23 6 * * *'   # aims for ~09:00 Israel time (GitHub often starts scheduled runs late)
+    - cron: '23 11 * * *'  # ~14:00
+    - cron: '23 16 * * *'  # ~19:00
   workflow_dispatch:
 
 permissions:

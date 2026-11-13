@@ -176,11 +176,17 @@ async function uploadInstagramOnce({ file, caption, token, cfgId, videoUrl }) {
       containerId = c.id;
       const buf = fs.readFileSync(file);
       console.log('  Uploading file to Instagram...');
-      await jfetch(`https://rupload.facebook.com/ig-api-upload/${GV}/${containerId}`, {
-        method: 'POST',
-        headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(buf.length) },
-        body: buf,
-      });
+      try {
+        await jfetch(`https://rupload.facebook.com/ig-api-upload/${GV}/${containerId}`, {
+          method: 'POST',
+          headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(buf.length) },
+          body: buf,
+        });
+      } catch (e) {
+        if (!containerId) throw e;
+        // Instagram often answers "Request processing failed" for bigger files even though it received them.
+        console.log(`  Upload answered "${e.message}" - checking whether Instagram received the video anyway...`);
+      }
     } catch (e) {
       throw new Error(`direct file upload was refused (${e.message}).\n    Instagram may require a public link for this token: run again with --video-url "https://...mp4"`);
     }
@@ -218,7 +224,7 @@ async function runNextInner(cfg) {
   const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f)).sort();
   if (!vids.length) { log('Queue is empty - nothing to upload.'); return; }
   // A scheduled run that GitHub started late must not upload a second video right after another one.
-  if (process.env.GITHUB_EVENT_NAME === 'schedule' && fs.existsSync(path.join(DIR, 'log.txt'))) {
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && !cfg._chained && fs.existsSync(path.join(DIR, 'log.txt'))) {
     const done = fs.readFileSync(path.join(DIR, 'log.txt'), 'utf8').split('\n').filter((l) => / Done - moved/.test(l)).pop();
     const m = done && done.match(/^\[(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\]/);
     if (m) {
@@ -272,7 +278,10 @@ async function runNextInner(cfg) {
 
   const done = (state.youtube || skip.includes('youtube')) && (state.instagram || skip.includes('instagram'));
   fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
-  if (done) { moveAll(P); log(`Done - moved to "posted". ${vids.length - 1} video(s) left in the queue.`); }
+  if (done) {
+    moveAll(P); log(`Done - moved to "posted". ${vids.length - 1} video(s) left in the queue.`);
+    if (state.attempts > 1 && !cfg._chained) return runNextInner({ ...cfg, _chained: true });
+  }
   else if (state.attempts >= 3) { moveAll(F); log('Failed 3 times - moved to "failed".'); }
   else log('Not finished - will try the missing platform again on the next run.');
 }
