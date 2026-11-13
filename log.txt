@@ -27,3 +27,10 @@
 [2026-11-13 17:02:03] --- 301-jason-and-lucia-together.mp4 (attempt 2) ---
 [2026-11-13 17:14:25] Instagram: FAILED - processing timed out after 5 minutes
 [2026-11-13 17:14:25] Not finished - will try the missing platform again on the next run.
+[2026-11-13 19:03:07] --- 301-jason-and-lucia-together.mp4 (attempt 3) ---
+[2026-11-13 19:10:25] Instagram: OK  https://www.instagram.com/reel/DfsWVrFAq_u/
+[2026-11-13 19:10:25] Done - moved to "posted". 28 video(s) left in the queue.
+[2026-11-13 19:10:25] --- 302-rob-wouldnt-let-me-play.mp4 (attempt 1) ---
+[2026-11-13 19:10:30] YouTube:   OK  https://youtu.be/-NI0L7gavUs  (visibility: public)
+[2026-11-13 19:11:24] Instagram: OK  https://www.instagram.com/reel/DfsWca9CgK0/
+[2026-11-13 19:11:24] Done - moved to "posted". 27 video(s) left in the queue.
