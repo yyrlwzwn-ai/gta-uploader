@@ -24,3 +24,6 @@
 [2026-11-13 12:46:50] Instagram: FAILED - direct file upload was refused (400 Request processing failed).
     Instagram may require a public link for this token: run again with --video-url "https://...mp4"
 [2026-11-13 12:46:50] Not finished - will try the missing platform again on the next run.
+[2026-11-13 17:02:03] --- 301-jason-and-lucia-together.mp4 (attempt 2) ---
+[2026-11-13 17:14:25] Instagram: FAILED - processing timed out after 5 minutes
+[2026-11-13 17:14:25] Not finished - will try the missing platform again on the next run.
