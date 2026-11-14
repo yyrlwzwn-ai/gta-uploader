@@ -45,3 +45,7 @@
 [2026-11-14 12:03:04] YouTube:   OK  https://youtu.be/2gA20m-8bIY  (visibility: public)
 [2026-11-14 12:10:20] Instagram: OK  https://www.instagram.com/reel/DfuLDapgaTz/
 [2026-11-14 12:10:20] Done - moved to "posted". 25 video(s) left in the queue.
+[2026-11-14 16:59:25] --- 305-feet-pics-and-furries.mp4 (attempt 1) ---
+[2026-11-14 16:59:31] YouTube:   OK  https://youtu.be/mt6j0A6HuoQ  (visibility: public)
+[2026-11-14 17:06:55] Instagram: OK  https://www.instagram.com/reel/Dfus-9Yjxje/
+[2026-11-14 17:06:55] Done - moved to "posted". 24 video(s) left in the queue.
