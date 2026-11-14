@@ -38,3 +38,10 @@
 [2026-11-14 07:29:24] YouTube:   OK  https://youtu.be/7fWp4Ju9z7o  (visibility: public)
 [2026-11-14 07:41:42] Instagram: FAILED - processing timed out after 5 minutes
 [2026-11-14 07:41:42] Not finished - will try the missing platform again on the next run.
+[2026-11-14 11:55:40] --- 303-the-beer-question.mp4 (attempt 2) ---
+[2026-11-14 12:02:58] Instagram: OK  https://www.instagram.com/reel/DfuKNevAZ2A/
+[2026-11-14 12:02:58] Done - moved to "posted". 26 video(s) left in the queue.
+[2026-11-14 12:02:58] --- 304-gta5-vs-gta6-characters.mp4 (attempt 1) ---
+[2026-11-14 12:03:04] YouTube:   OK  https://youtu.be/2gA20m-8bIY  (visibility: public)
+[2026-11-14 12:10:20] Instagram: OK  https://www.instagram.com/reel/DfuLDapgaTz/
+[2026-11-14 12:10:20] Done - moved to "posted". 25 video(s) left in the queue.
