@@ -49,3 +49,7 @@
 [2026-11-14 16:59:31] YouTube:   OK  https://youtu.be/mt6j0A6HuoQ  (visibility: public)
 [2026-11-14 17:06:55] Instagram: OK  https://www.instagram.com/reel/Dfus-9Yjxje/
 [2026-11-14 17:06:55] Done - moved to "posted". 24 video(s) left in the queue.
+[2026-11-15 07:32:31] --- 306-be-in-your-seats.mp4 (attempt 1) ---
+[2026-11-15 07:32:37] YouTube:   OK  https://youtu.be/iD8VnIsF-Q4  (visibility: public)
+[2026-11-15 07:33:29] Instagram: OK  https://www.instagram.com/reel/DfwQKX7jDhu/
+[2026-11-15 07:33:29] Done - moved to "posted". 23 video(s) left in the queue.
