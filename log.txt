@@ -53,3 +53,7 @@
 [2026-11-15 07:32:37] YouTube:   OK  https://youtu.be/iD8VnIsF-Q4  (visibility: public)
 [2026-11-15 07:33:29] Instagram: OK  https://www.instagram.com/reel/DfwQKX7jDhu/
 [2026-11-15 07:33:29] Done - moved to "posted". 23 video(s) left in the queue.
+[2026-11-15 11:57:28] --- 307-i-broke-the-news.mp4 (attempt 1) ---
+[2026-11-15 11:57:34] YouTube:   OK  https://youtu.be/CdkVSvify_I  (visibility: public)
+[2026-11-15 12:04:53] Instagram: OK  https://www.instagram.com/reel/DfwvOKXjNSC/
+[2026-11-15 12:04:53] Done - moved to "posted". 22 video(s) left in the queue.
