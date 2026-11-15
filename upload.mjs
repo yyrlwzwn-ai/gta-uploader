@@ -225,12 +225,12 @@ function ttLoad() {
   d.setAuthTag(b.subarray(12, 28));
   return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'));
 }
-const ttEnabled = () => !!(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET && fs.existsSync(TT_FILE));
+const ttEnabled = () => !!((process.env.TIKTOK_CLIENT_KEY || 'sbawsfm453tkg2ixbu') && process.env.TIKTOK_CLIENT_SECRET && fs.existsSync(TT_FILE));
 async function ttTokenCall(params) {
   const j = await jfetch('https://open.tiktokapis.com/v2/oauth/token/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
-    body: new URLSearchParams({ client_key: process.env.TIKTOK_CLIENT_KEY, client_secret: process.env.TIKTOK_CLIENT_SECRET, ...params }),
+    body: new URLSearchParams({ client_key: (process.env.TIKTOK_CLIENT_KEY || 'sbawsfm453tkg2ixbu'), client_secret: process.env.TIKTOK_CLIENT_SECRET, ...params }),
   });
   if (!j.access_token) throw new Error('TikTok token answer had no access_token: ' + (j.error_description || j.error || JSON.stringify(j).slice(0, 200)));
   return { access_token: j.access_token, refresh_token: j.refresh_token, open_id: j.open_id, scope: j.scope, saved: Date.now() };
