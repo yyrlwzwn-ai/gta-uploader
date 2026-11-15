@@ -6,6 +6,11 @@ on:
     - cron: '23 11 * * *'  # ~14:00
     - cron: '23 16 * * *'  # ~19:00
   workflow_dispatch:
+    inputs:
+      tiktok_code:
+        description: 'One-time TikTok code (leave empty for a normal upload run)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -32,8 +37,13 @@ jobs:
           printf '%s' "$CONFIG_JSON" > config.json
           printf '%s' "$CLIENT_SECRET_JSON" > client_secret.json
           printf '%s' "$YOUTUBE_TOKEN_JSON" > youtube_token.json
-      - name: Upload next video
-        run: node upload.mjs --next
+      - name: Upload next video (or connect TikTok)
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_CODE: ${{ github.event.inputs.tiktok_code }}
+        run: |
+          if [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
       - name: Save queue state
         if: always()
         run: |

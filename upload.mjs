@@ -207,6 +207,73 @@ async function uploadInstagramOnce({ file, caption, token, cfgId, videoUrl }) {
 }
 
 // ---------------- queue mode ----------------
+
+// ---------------- TikTok (draft to inbox) ----------------
+// The OAuth token is kept in tiktok_token.enc, encrypted with a key derived from the
+// TIKTOK_CLIENT_SECRET GitHub secret, so the repo never holds it in readable form.
+const TT_FILE = path.join(DIR, 'tiktok_token.enc');
+const ttKey = () => crypto.createHash('sha256').update('tt:' + process.env.TIKTOK_CLIENT_SECRET).digest();
+function ttSave(tok) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', ttKey(), iv);
+  const enc = Buffer.concat([c.update(JSON.stringify(tok), 'utf8'), c.final()]);
+  fs.writeFileSync(TT_FILE, Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64'));
+}
+function ttLoad() {
+  const b = Buffer.from(fs.readFileSync(TT_FILE, 'utf8').trim(), 'base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', ttKey(), b.subarray(0, 12));
+  d.setAuthTag(b.subarray(12, 28));
+  return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'));
+}
+const ttEnabled = () => !!(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET && fs.existsSync(TT_FILE));
+async function ttTokenCall(params) {
+  const j = await jfetch('https://open.tiktokapis.com/v2/oauth/token/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
+    body: new URLSearchParams({ client_key: process.env.TIKTOK_CLIENT_KEY, client_secret: process.env.TIKTOK_CLIENT_SECRET, ...params }),
+  });
+  if (!j.access_token) throw new Error('TikTok token answer had no access_token: ' + (j.error_description || j.error || JSON.stringify(j).slice(0, 200)));
+  return { access_token: j.access_token, refresh_token: j.refresh_token, open_id: j.open_id, scope: j.scope, saved: Date.now() };
+}
+async function tiktokAuth(code, redirect) {
+  code = decodeURIComponent(code.trim());
+  const tok = await ttTokenCall({ code, grant_type: 'authorization_code', redirect_uri: redirect });
+  ttSave(tok);
+  log(`TikTok:    connected (scopes: ${tok.scope})`);
+}
+async function uploadTikTok(file) {
+  const old = ttLoad();
+  const tok = await ttTokenCall({ grant_type: 'refresh_token', refresh_token: old.refresh_token });
+  ttSave(tok);
+  const size = fs.statSync(file).size;
+  const init = await jfetch('https://open.tiktokapis.com/v2/post/publish/inbox/video/init/', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 } }),
+  });
+  const { upload_url, publish_id } = init.data || {};
+  if (!upload_url) throw new Error('no upload_url from TikTok: ' + JSON.stringify(init).slice(0, 300));
+  const r = await fetch(upload_url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(size), 'Content-Range': `bytes 0-${size - 1}/${size}` },
+    body: fs.readFileSync(file),
+  });
+  if (!r.ok) throw new Error(`video upload answered ${r.status} ${(await r.text()).slice(0, 200)}`);
+  let st = '';
+  for (let i = 0; i < 20; i++) {
+    await sleep(6000);
+    const s = await jfetch('https://open.tiktokapis.com/v2/post/publish/status/fetch/', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify({ publish_id }),
+    });
+    st = s.data?.status || '';
+    if (st === 'FAILED') throw new Error('TikTok processing failed: ' + (s.data?.fail_reason || 'unknown'));
+    if (st === 'SEND_TO_USER_INBOX' || st === 'PUBLISH_COMPLETE') break;
+  }
+  return { publish_id, status: st || 'sent' };
+}
+
 function log(line) {
   console.log(line);
   fs.appendFileSync(path.join(DIR, 'log.txt'), `[${new Date().toLocaleString('sv-SE')}] ${line}\n`);
@@ -277,6 +344,15 @@ async function runNextInner(cfg) {
     } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
   }
 
+  // TikTok is tried once per video and never holds up the queue.
+  if (!state.tiktok && !skip.includes('tiktok') && ttEnabled()) {
+    try {
+      const r = await uploadTikTok(file);
+      state.tiktok = `inbox ${r.publish_id}`;
+      log(`TikTok:    OK  sent to your TikTok inbox as a draft (${r.status})`);
+    } catch (e) { state.tiktok = 'failed'; log(`TikTok:    FAILED - ${e.message}`); }
+  }
+
   const done = (state.youtube || skip.includes('youtube')) && (state.instagram || skip.includes('instagram'));
   fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
   if (done) {
@@ -329,6 +405,10 @@ async function igDebug(cfg) {
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 18) throw new Error('Node 18 or newer is required');
   const args = parseArgs(process.argv.slice(2));
+  if (args['tiktok-auth']) {
+    await tiktokAuth(args['tiktok-auth'], args.redirect || 'https://github.com/yyrlwzwn-ai/gta-uploader');
+    return;
+  }
   if (args.next && fs.existsSync(path.join(DIR, 'ig-debug.txt'))) {
     await igDebug(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
     return;
