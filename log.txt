@@ -57,3 +57,4 @@
 [2026-11-15 11:57:34] YouTube:   OK  https://youtu.be/CdkVSvify_I  (visibility: public)
 [2026-11-15 12:04:53] Instagram: OK  https://www.instagram.com/reel/DfwvOKXjNSC/
 [2026-11-15 12:04:53] Done - moved to "posted". 22 video(s) left in the queue.
+[2026-11-15 16:15:17] TikTok:    connected (scopes: video.upload,user.info.basic)
