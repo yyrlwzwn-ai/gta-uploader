@@ -325,11 +325,13 @@ async function runNextInner(cfg) {
   const skip = meta.skip || [];
   state.attempts = (state.attempts || 0) + 1;
   log(`--- ${name} (attempt ${state.attempts}) ---`);
+  fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
 
   if (!state.youtube && !skip.includes('youtube')) {
     try {
       const r = await uploadYouTube({ file, title, description: caption, privacy: cfg.youtube?.privacy || 'public' });
       state.youtube = r.url;
+      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
       log(`YouTube:   OK  ${r.url}  (visibility: ${r.privacy})`);
     } catch (e) { log(`YouTube:   FAILED - ${e.message}`); }
   }
@@ -340,6 +342,7 @@ async function runNextInner(cfg) {
       const igFile = fs.existsSync(path.join(Q, stem + '.ig.mp4')) ? path.join(Q, stem + '.ig.mp4') : file;
       const r = await uploadInstagram({ file: igFile, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
       state.instagram = r.url;
+      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
       log(`Instagram: OK  ${r.url}`);
     } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
   }
