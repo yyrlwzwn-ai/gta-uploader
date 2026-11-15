@@ -37,7 +37,7 @@ async function jfetch(url, opts = {}) {
   const text = await r.text();
   let j;
   try { j = JSON.parse(text); } catch { j = null; }
-  if (!r.ok || (j && j.error)) {
+  if (!r.ok || (j && j.error && j.error.code !== 'ok')) {
     const m = j?.error?.message || j?.error_description || j?.debug_info?.message || text.slice(0, 400);
     throw new Error(`${r.status} ${m}`);
   }
@@ -193,11 +193,11 @@ async function uploadInstagramOnce({ file, caption, token, cfgId, videoUrl }) {
   }
 
   console.log('  Waiting for Instagram to process the video...');
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 75; i++) {
     const s = await jfetch(`${base}/${containerId}?fields=status_code,status`, { headers: h });
     if (s.status_code === 'FINISHED') break;
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`processing failed: ${s.status || s.status_code}`);
-    if (i === 39) throw new Error('processing timed out after 5 minutes');
+    if (i === 74) throw new Error('processing timed out after 10 minutes');
     await sleep(8000);
   }
   const pub = await jfetch(`${base}/${acct.id}/media_publish`, { method: 'POST', headers: h, body: new URLSearchParams({ creation_id: containerId }) });
