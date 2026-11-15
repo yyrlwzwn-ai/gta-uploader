@@ -58,3 +58,8 @@
 [2026-11-15 12:04:53] Instagram: OK  https://www.instagram.com/reel/DfwvOKXjNSC/
 [2026-11-15 12:04:53] Done - moved to "posted". 22 video(s) left in the queue.
 [2026-11-15 16:15:17] TikTok:    connected (scopes: video.upload,user.info.basic)
+[2026-11-15 17:00:13] --- 601-jason-and-lucia.mp4 (attempt 1) ---
+[2026-11-15 17:00:20] YouTube:   OK  https://youtu.be/FcfQ22-u_vU  (visibility: public)
+[2026-11-15 17:13:16] Instagram: FAILED - processing timed out after 5 minutes
+[2026-11-15 17:13:17] TikTok:    FAILED - 200 {"data":{"publish_id":"v_inbox_file~v2.7708447398854477825","upload_url":"https://open-upload-sg.tiktokapis.com/upload?upload_id=7708447398854494209\u0026upload_token=40f4e93d-cc67-1754-39cd-3a376c1912e8"},"error":{"code":"ok","message":"","log_id":"2026111601131716236C3CEE1FA8CDE84C"}}
+[2026-11-15 17:13:17] Not finished - will try the missing platform again on the next run.
