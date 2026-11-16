@@ -84,3 +84,8 @@
 [2026-11-16 12:36:23] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-16 12:36:23] Done - moved to "posted". 26 video(s) left in the queue.
 [2026-11-16 15:26:12] Last upload was 2.8 hours ago - skipping this run so two videos don't go up back to back.
+[2026-11-16 17:35:29] --- 605-5000-people-made-gta6.mp4 (attempt 1) ---
+[2026-11-16 17:35:35] YouTube:   OK  https://youtu.be/ZwnBj96e8V8  (visibility: public)
+[2026-11-16 17:36:16] Instagram: OK  https://www.instagram.com/reel/Dfz5-ECDr9m/
+[2026-11-16 17:36:53] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-16 17:36:53] Done - moved to "posted". 25 video(s) left in the queue.
