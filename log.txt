@@ -83,3 +83,4 @@
 [2026-11-16 12:35:54] Instagram: OK  https://www.instagram.com/reel/DfzXmYQDctj/
 [2026-11-16 12:36:23] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-16 12:36:23] Done - moved to "posted". 26 video(s) left in the queue.
+[2026-11-16 15:26:12] Last upload was 2.8 hours ago - skipping this run so two videos don't go up back to back.
