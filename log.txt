@@ -69,3 +69,12 @@
 [2026-11-15 20:26:16] Done - moved to "posted". 29 video(s) left in the queue.
 [2026-11-15 20:26:16] --- 602-every-npc-is-alive.mp4 (attempt 1) ---
 [2026-11-15 20:26:23] YouTube:   OK  https://youtu.be/TD8oZVSt8I0  (visibility: public)
+[2026-11-16 09:11:40] --- 602-every-npc-is-alive.mp4 (attempt 2) ---
+[2026-11-16 09:12:35] Instagram: OK  https://www.instagram.com/reel/DfzATFPAQuh/
+[2026-11-16 09:13:16] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-16 09:13:16] Done - moved to "posted". 28 video(s) left in the queue.
+[2026-11-16 09:13:16] --- 603-20-million-day-one.mp4 (attempt 1) ---
+[2026-11-16 09:13:22] YouTube:   OK  https://youtu.be/_G2B5duV4mE  (visibility: public)
+[2026-11-16 09:13:56] Instagram: OK  https://www.instagram.com/reel/DfzAfWRji0V/
+[2026-11-16 09:14:33] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-16 09:14:33] Done - moved to "posted". 27 video(s) left in the queue.
