@@ -290,6 +290,13 @@ async function runNextInner(cfg) {
   }
   const vids = fs.readdirSync(Q).filter((f) => /\.(mp4|mov)$/i.test(f) && !/\.ig\.mp4$/i.test(f)).sort();
   if (!vids.length) { log('Queue is empty - nothing to upload.'); return; }
+  // Paused until the date in pause_until.txt (YYYY-MM-DD, Israel date), scheduled runs only.
+  const pauseFile = path.join(DIR, 'pause_until.txt');
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && fs.existsSync(pauseFile)) {
+    const until = fs.readFileSync(pauseFile, 'utf8').trim();
+    const today = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+    if (today < until) { log(`Paused until ${until} - no upload this run.`); return; }
+  }
   // A scheduled run that GitHub started late must not upload a second video right after another one.
   if (process.env.GITHUB_EVENT_NAME === 'schedule' && !cfg._chained && fs.existsSync(path.join(DIR, 'log.txt'))) {
     const done = fs.readFileSync(path.join(DIR, 'log.txt'), 'utf8').split('\n').filter((l) => / Done - moved/.test(l)).pop();

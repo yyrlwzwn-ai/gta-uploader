@@ -2,14 +2,8 @@ name: Upload next video
 
 on:
   schedule:
-    - cron: '23 6 * * *'   # aims for ~09:00 Israel time (GitHub often starts scheduled runs late)
-    - cron: '23 11 * * *'  # ~14:00
-    - cron: '23 16 * * *'  # ~19:00
-    # Backup slots one hour later, in case GitHub drops a scheduled run.
-    # The uploader skips them if a video already went up in the last 3 hours.
-    - cron: '23 7 * * *'
-    - cron: '23 12 * * *'
-    - cron: '23 17 * * *'
+    - cron: '23 16 * * *'  # once a day, aims for ~19:00 Israel time (GitHub often starts late)
+    - cron: '23 17 * * *'  # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
   workflow_dispatch:
     inputs:
       tiktok_code:
