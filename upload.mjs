@@ -415,6 +415,13 @@ async function igDebug(cfg) {
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 18) throw new Error('Node 18 or newer is required');
   const args = parseArgs(process.argv.slice(2));
+  if (args['yt-login']) {
+    const tf = path.join(DIR, 'youtube_token.json');
+    if (fs.existsSync(tf)) fs.renameSync(tf, tf + '.old');
+    await ytAccessToken();
+    console.log('\n  YouTube login renewed. The new token was copied to your clipboard.');
+    return;
+  }
   if (args['tiktok-auth']) {
     await tiktokAuth(args['tiktok-auth'], args.redirect || 'https://github.com/yyrlwzwn-ai/gta-uploader');
     return;
