@@ -96,3 +96,4 @@
 [2026-11-17 07:46:09] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-17 07:46:09] Done - moved to "posted". 24 video(s) left in the queue.
 [2026-11-17 17:25:45] Paused until 2026-11-19 - no upload this run.
+[2026-11-17 18:13:09] Paused until 2026-11-19 - no upload this run.
