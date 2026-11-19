@@ -99,3 +99,8 @@
 [2026-11-17 18:13:09] Paused until 2026-11-19 - no upload this run.
 [2026-11-18 17:24:49] Paused until 2026-11-19 - no upload this run.
 [2026-11-18 18:06:52] Paused until 2026-11-19 - no upload this run.
+[2026-11-19 17:23:16] --- 607-dont-show-that-to-rob.mp4 (attempt 1) ---
+[2026-11-19 17:26:16] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-19 17:26:53] Instagram: OK  https://www.instagram.com/reel/Df7nSJgDEoq/
+[2026-11-19 17:27:35] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-19 17:27:35] Not finished - will try the missing platform again on the next run.
