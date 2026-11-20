@@ -107,3 +107,6 @@
 [2026-11-19 18:08:14] --- 607-dont-show-that-to-rob.mp4 (attempt 2) ---
 [2026-11-19 18:11:14] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-19 18:11:14] Not finished - will try the missing platform again on the next run.
+[2026-11-20 17:19:04] --- 607-dont-show-that-to-rob.mp4 (attempt 3) ---
+[2026-11-20 17:22:04] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-20 17:22:04] Failed 3 times - moved to "failed".
