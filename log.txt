@@ -118,3 +118,6 @@
 [2026-11-21 17:06:58] --- 608-rockstar-recreated-miami.mp4 (attempt 2) ---
 [2026-11-21 17:09:59] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-21 17:09:59] Not finished - will try the missing platform again on the next run.
+[2026-11-21 17:57:33] --- 608-rockstar-recreated-miami.mp4 (attempt 3) ---
+[2026-11-21 18:00:33] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-21 18:00:33] Failed 3 times - moved to "failed".
