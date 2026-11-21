@@ -115,3 +115,6 @@
 [2026-11-20 18:16:54] Instagram: OK  https://www.instagram.com/reel/Df-RzJNE6ks/
 [2026-11-20 18:17:37] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-20 18:17:37] Not finished - will try the missing platform again on the next run.
+[2026-11-21 17:06:58] --- 608-rockstar-recreated-miami.mp4 (attempt 2) ---
+[2026-11-21 17:09:59] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-21 17:09:59] Not finished - will try the missing platform again on the next run.
