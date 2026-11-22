@@ -121,3 +121,8 @@
 [2026-11-21 17:57:33] --- 608-rockstar-recreated-miami.mp4 (attempt 3) ---
 [2026-11-21 18:00:33] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-21 18:00:33] Failed 3 times - moved to "failed".
+[2026-11-22 17:06:38] --- 609-the-plan.mp4 (attempt 1) ---
+[2026-11-22 17:09:38] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-22 17:10:12] Instagram: OK  https://www.instagram.com/reel/DgDTw3WE17P/
+[2026-11-22 17:11:03] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-22 17:11:03] Not finished - will try the missing platform again on the next run.
