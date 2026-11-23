@@ -129,3 +129,6 @@
 [2026-11-22 17:56:45] --- 609-the-plan.mp4 (attempt 2) ---
 [2026-11-22 17:59:45] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-22 17:59:45] Not finished - will try the missing platform again on the next run.
+[2026-11-23 17:24:19] --- 609-the-plan.mp4 (attempt 3) ---
+[2026-11-23 17:27:19] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-23 17:27:19] Failed 3 times - moved to "failed".
