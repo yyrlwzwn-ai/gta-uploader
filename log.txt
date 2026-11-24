@@ -137,3 +137,6 @@
 [2026-11-23 18:17:28] Instagram: OK  https://www.instagram.com/reel/DgGAQFQDa4b/
 [2026-11-23 18:18:15] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-23 18:18:15] Not finished - will try the missing platform again on the next run.
+[2026-11-24 17:22:29] --- 610-the-clue-that-proves-it.mp4 (attempt 2) ---
+[2026-11-24 17:25:29] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-24 17:25:29] Not finished - will try the missing platform again on the next run.
