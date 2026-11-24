@@ -140,3 +140,6 @@
 [2026-11-24 17:22:29] --- 610-the-clue-that-proves-it.mp4 (attempt 2) ---
 [2026-11-24 17:25:29] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-24 17:25:29] Not finished - will try the missing platform again on the next run.
+[2026-11-24 18:06:24] --- 610-the-clue-that-proves-it.mp4 (attempt 3) ---
+[2026-11-24 18:09:24] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-24 18:09:24] Failed 3 times - moved to "failed".
