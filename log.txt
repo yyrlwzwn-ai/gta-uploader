@@ -143,3 +143,8 @@
 [2026-11-24 18:06:24] --- 610-the-clue-that-proves-it.mp4 (attempt 3) ---
 [2026-11-24 18:09:24] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-24 18:09:24] Failed 3 times - moved to "failed".
+[2026-11-25 17:21:15] --- 611-the-world-will-shut-down.mp4 (attempt 1) ---
+[2026-11-25 17:24:16] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-25 17:24:51] Instagram: OK  https://www.instagram.com/reel/DgLD0l2Ad94/
+[2026-11-25 17:25:37] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-25 17:25:37] Not finished - will try the missing platform again on the next run.
