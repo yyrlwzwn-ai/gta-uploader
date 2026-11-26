@@ -154,3 +154,8 @@
 [2026-11-26 17:26:49] --- 611-the-world-will-shut-down.mp4 (attempt 3) ---
 [2026-11-26 17:29:50] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-26 17:29:50] Failed 3 times - moved to "failed".
+[2026-11-26 18:07:08] --- 612-welcome-to-leonida.mp4 (attempt 1) ---
+[2026-11-26 18:10:08] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-26 18:10:47] Instagram: OK  https://www.instagram.com/reel/DgNt3g2I5MP/
+[2026-11-26 18:11:17] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-26 18:11:17] Not finished - will try the missing platform again on the next run.
