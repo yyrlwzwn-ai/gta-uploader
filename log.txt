@@ -159,3 +159,6 @@
 [2026-11-26 18:10:47] Instagram: OK  https://www.instagram.com/reel/DgNt3g2I5MP/
 [2026-11-26 18:11:17] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-26 18:11:17] Not finished - will try the missing platform again on the next run.
+[2026-11-27 17:27:16] --- 612-welcome-to-leonida.mp4 (attempt 2) ---
+[2026-11-27 17:30:16] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-27 17:30:16] Not finished - will try the missing platform again on the next run.
