@@ -2,13 +2,13 @@ name: Upload next video
 
 on:
   schedule:
-    # Twice a day: ~22:00 and ~03:00 Israel time. Cron is UTC; these are set for
-    # Israel winter time (UTC+2). In summer time (UTC+3) subtract one hour from each.
-    # Runs start ~35 min early because GitHub often starts scheduled runs late.
-    - cron: '23 19 * * *'  # aims for ~22:00 Israel time
-    - cron: '23 20 * * *'  # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
-    - cron: '23 0 * * *'   # aims for ~03:00 Israel time
-    - cron: '23 1 * * *'   # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
+    # One video a day, alternating 16:00 and 18:00 US Eastern time (New York):
+    # one day at 16:00, the next day at 18:00, and so on. GitHub cron is UTC and the
+    # US changes clocks, so this fires at :43 every hour 19-23 UTC and the
+    # "Check today's time slot" step below decides whether this run should upload.
+    # Each slot gets a run ~17 min before it and a backup an hour later; the backup
+    # is skipped by upload.mjs if a video went up in the last 3 hours.
+    - cron: '43 19-23 * * *'
   workflow_dispatch:
     inputs:
       tiktok_code:
@@ -41,7 +41,18 @@ jobs:
           printf '%s' "$CONFIG_JSON" > config.json
           printf '%s' "$CLIENT_SECRET_JSON" > client_secret.json
           printf '%s' "$YOUTUBE_TOKEN_JSON" > youtube_token.json
+      - name: Check today's time slot (US Eastern)
+        id: slot
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          DAY=$(TZ=America/New_York date +%F)
+          HOUR=$(TZ=America/New_York date +%-H)
+          N=$(( $(date -u -d "$DAY" +%s) / 86400 ))
+          if [ $(( N % 2 )) -eq 0 ]; then SLOT=16; else SLOT=18; fi
+          echo "New York: $DAY ${HOUR}h - today's slot is ${SLOT}:00"
+          if [ "$HOUR" -eq $(( SLOT - 1 )) ] || [ "$HOUR" -eq "$SLOT" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Not this run's slot - nothing to do."; fi
       - name: Upload next video (or connect TikTok)
+        if: steps.slot.outputs.go == '1'
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
