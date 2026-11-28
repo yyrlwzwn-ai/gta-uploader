@@ -170,3 +170,6 @@
 [2026-11-28 17:14:43] Instagram: OK  https://www.instagram.com/reel/DgSxDdfN4YI/
 [2026-11-28 17:15:23] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
 [2026-11-28 17:15:23] Not finished - will try the missing platform again on the next run.
+[2026-11-28 17:59:51] --- 613-even-the-beer-moves.mp4 (attempt 2) ---
+[2026-11-28 18:02:51] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-28 18:02:51] Not finished - will try the missing platform again on the next run.
