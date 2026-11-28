@@ -42,7 +42,7 @@ jobs:
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_CODE: ${{ github.event.inputs.tiktok_code }}
         run: |
-          if [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
+          if [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami 1; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
       - name: Save queue state
         if: always()
         run: |
