@@ -298,6 +298,19 @@ async function bufferChannels() {
   return out;
 }
 async function hostVideo(file) {
+  // First choice: the file's own link on GitHub, pinned to this run's commit so it
+  // keeps working after the video is moved out of the queue. Needs a public repo.
+  const repo = process.env.GITHUB_REPOSITORY, sha = process.env.GITHUB_SHA;
+  if (repo && sha) {
+    const rel = path.relative(DIR, file).split(path.sep).map(encodeURIComponent).join('/');
+    const url = `https://raw.githubusercontent.com/${repo}/${sha}/${rel}`;
+    try {
+      const h = await fetch(url, { method: 'HEAD' });
+      if (h.ok) return url;
+      log(`GitHub link for the video not reachable (${h.status}) - is the repo public? Trying litterbox instead.`);
+    } catch (e) { log(`GitHub link check failed (${e.message}) - trying litterbox instead.`); }
+  }
+  // Fallback: a temporary public host.
   const fd = new FormData();
   fd.append('reqtype', 'fileupload');
   fd.append('time', '72h');
