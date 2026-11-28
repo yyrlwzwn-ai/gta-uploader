@@ -178,3 +178,11 @@
 [2026-11-28 21:14:04] --- 600-first-baby-in-gta.mp4 (attempt 1) ---
 [2026-11-28 21:14:08] Buffer:    FAILED - could not host the video for Buffer: 412 Invalid uploader
 [2026-11-28 21:14:08] Not finished - will try the missing platform again on the next run.
+[2026-11-28 21:18:06] --- 600-first-baby-in-gta.mp4 (attempt 2) ---
+[2026-11-28 21:18:10] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-11-28 21:18:20] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-11-28 21:18:31] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-11-28 21:18:31] Done - moved to "posted". 18 video(s) left in the queue.
+[2026-11-28 21:18:31] --- 613-even-the-beer-moves.mp4 (attempt 3) ---
+[2026-11-28 21:18:34] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-11-28 21:18:34] Done - moved to "posted". 17 video(s) left in the queue.
