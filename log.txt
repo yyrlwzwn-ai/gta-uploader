@@ -173,3 +173,4 @@
 [2026-11-28 17:59:51] --- 613-even-the-beer-moves.mp4 (attempt 2) ---
 [2026-11-28 18:02:51] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-28 18:02:51] Not finished - will try the missing platform again on the next run.
+[2026-11-28 20:31:51] TikTok account connected: "OG GTA 6" (scopes: video.upload,user.info.basic)
