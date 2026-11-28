@@ -274,6 +274,53 @@ async function uploadTikTok(file) {
   return { publish_id, status: st || 'sent' };
 }
 
+
+// ---------------- Buffer (posts to YouTube, Instagram and TikTok) ----------------
+// Buffer's API takes the video as a public link, so each video is first put on a
+// temporary host (kept 72 hours), then one post is created per connected channel.
+const bufferOn = () => !!process.env.BUFFER_API_KEY;
+async function bq(query, variables = {}) {
+  const j = await jfetch('https://api.buffer.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.BUFFER_API_KEY}` },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (j.errors?.length) throw new Error('Buffer: ' + j.errors.map((e) => e.message).join('; '));
+  return j.data;
+}
+async function bufferChannels() {
+  const d = await bq('query { account { organizations { id name } } }');
+  const out = [];
+  for (const o of d.account.organizations) {
+    const c = await bq('query($i: ChannelsInput!) { channels(input: $i) { id name service displayName isLocked } }', { i: { organizationId: o.id } });
+    out.push(...c.channels);
+  }
+  return out;
+}
+async function hostVideo(file) {
+  const fd = new FormData();
+  fd.append('reqtype', 'fileupload');
+  fd.append('time', '72h');
+  fd.append('fileToUpload', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), path.basename(file));
+  const r = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd });
+  const t = (await r.text()).trim();
+  if (!r.ok || !/^https:\/\//.test(t)) throw new Error(`could not host the video for Buffer: ${r.status} ${t.slice(0, 200)}`);
+  return t;
+}
+async function bufferPost({ channel, url, text, title }) {
+  const md = {
+    youtube: { youtube: { title: title.slice(0, 100), categoryId: '20', privacy: 'public', type: 'short', madeForKids: false, notifySubscribers: true } },
+    instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
+    tiktok: { tiktok: {} },
+  }[channel.service];
+  const d = await bq(`mutation($i: CreatePostInput!) { createPost(input: $i) {
+      __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`,
+    { i: { channelId: channel.id, text, schedulingType: 'automatic', mode: 'shareNow', assets: [{ video: { url } }], ...(md ? { metadata: md } : {}) } });
+  const r = d.createPost;
+  if (r.__typename !== 'PostActionSuccess') throw new Error(`${r.__typename}: ${r.message || ''}`);
+  return r.post.id;
+}
+
 function log(line) {
   console.log(line);
   fs.appendFileSync(path.join(DIR, 'log.txt'), `[${new Date().toLocaleString('sv-SE')}] ${line}\n`);
@@ -334,36 +381,61 @@ async function runNextInner(cfg) {
   log(`--- ${name} (attempt ${state.attempts}) ---`);
   fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
 
-  if (!state.youtube && !skip.includes('youtube')) {
+  if (bufferOn()) {
+    const SVC = { youtube: 'YouTube:  ', instagram: 'Instagram:', tiktok: 'TikTok:   ' };
     try {
-      const r = await uploadYouTube({ file, title, description: caption, privacy: cfg.youtube?.privacy || 'public' });
-      state.youtube = r.url;
-      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
-      log(`YouTube:   OK  ${r.url}  (visibility: ${r.privacy})`);
-    } catch (e) { log(`YouTube:   FAILED - ${e.message}`); }
-  }
-  if (!state.instagram && !skip.includes('instagram')) {
-    try {
-      const token = cfg.instagram?.access_token;
-      if (!token || token.startsWith('PASTE_')) throw new Error('Instagram token is missing in config.json');
-      const igFile = fs.existsSync(path.join(Q, stem + '.ig.mp4')) ? path.join(Q, stem + '.ig.mp4') : file;
-      const r = await uploadInstagram({ file: igFile, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
-      state.instagram = r.url;
-      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
-      log(`Instagram: OK  ${r.url}`);
-    } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
+      const chans = (await bufferChannels()).filter((c) => SVC[c.service] && !c.isLocked);
+      for (const svc of Object.keys(SVC)) if (!chans.some((c) => c.service === svc) && !skip.includes(svc)) { state[svc] = 'not connected in Buffer'; log(`${SVC[svc]} not connected in Buffer - skipped`); }
+      const todo = chans.filter((c) => !state[c.service] && !skip.includes(c.service));
+      if (todo.length) {
+        if (!state.hosted || Date.now() - (state.hostedAt || 0) > 48 * 3600000) {
+          state.hosted = await hostVideo(file); state.hostedAt = Date.now();
+          fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+        }
+        for (const c of todo) {
+          try {
+            const id = await bufferPost({ channel: c, url: state.hosted, text: caption, title });
+            state[c.service] = `buffer ${id}`;
+            fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+            log(`${SVC[c.service]} OK  sent to Buffer (${c.displayName || c.name}), publishing now`);
+          } catch (e) { log(`${SVC[c.service]} FAILED - ${e.message}`); }
+        }
+      }
+    } catch (e) { log(`Buffer:    FAILED - ${e.message}`); }
+  } else {
+    if (!state.youtube && !skip.includes('youtube')) {
+      try {
+        const r = await uploadYouTube({ file, title, description: caption, privacy: cfg.youtube?.privacy || 'public' });
+        state.youtube = r.url;
+        fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+        log(`YouTube:   OK  ${r.url}  (visibility: ${r.privacy})`);
+      } catch (e) { log(`YouTube:   FAILED - ${e.message}`); }
+    }
+    if (!state.instagram && !skip.includes('instagram')) {
+      try {
+        const token = cfg.instagram?.access_token;
+        if (!token || token.startsWith('PASTE_')) throw new Error('Instagram token is missing in config.json');
+        const igFile = fs.existsSync(path.join(Q, stem + '.ig.mp4')) ? path.join(Q, stem + '.ig.mp4') : file;
+        const r = await uploadInstagram({ file: igFile, caption, token, cfgId: cfg.instagram.ig_user_id, videoUrl: meta.video_url });
+        state.instagram = r.url;
+        fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+        log(`Instagram: OK  ${r.url}`);
+      } catch (e) { log(`Instagram: FAILED - ${e.message}`); }
+    }
+
+    // TikTok is tried once per video and never holds up the queue.
+    if (!state.tiktok && !skip.includes('tiktok') && ttEnabled()) {
+      try {
+        const r = await uploadTikTok(file);
+        state.tiktok = `inbox ${r.publish_id}`;
+        log(`TikTok:    OK  sent to your TikTok inbox as a draft (${r.status})`);
+      } catch (e) { state.tiktok = 'failed'; log(`TikTok:    FAILED - ${e.message}`); }
+    }
   }
 
-  // TikTok is tried once per video and never holds up the queue.
-  if (!state.tiktok && !skip.includes('tiktok') && ttEnabled()) {
-    try {
-      const r = await uploadTikTok(file);
-      state.tiktok = `inbox ${r.publish_id}`;
-      log(`TikTok:    OK  sent to your TikTok inbox as a draft (${r.status})`);
-    } catch (e) { state.tiktok = 'failed'; log(`TikTok:    FAILED - ${e.message}`); }
-  }
-
-  const done = (state.youtube || skip.includes('youtube')) && (state.instagram || skip.includes('instagram'));
+  const done = bufferOn()
+    ? ['youtube', 'instagram', 'tiktok'].every((k) => state[k] || skip.includes(k))
+    : (state.youtube || skip.includes('youtube')) && (state.instagram || skip.includes('instagram'));
   fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
   if (done) {
     moveAll(P); log(`Done - moved to "posted". ${vids.length - 1} video(s) left in the queue.`);
@@ -415,6 +487,11 @@ async function igDebug(cfg) {
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 18) throw new Error('Node 18 or newer is required');
   const args = parseArgs(process.argv.slice(2));
+  if (args['buffer-check']) {
+    const ch = await bufferChannels();
+    log('Buffer channels: ' + (ch.map((c) => `${c.service}="${c.displayName || c.name}"${c.isLocked ? ' (locked)' : ''}`).join(', ') || 'none'));
+    return;
+  }
   if (args['yt-login']) {
     const tf = path.join(DIR, 'youtube_token.json');
     if (fs.existsSync(tf)) fs.renameSync(tf, tf + '.old');

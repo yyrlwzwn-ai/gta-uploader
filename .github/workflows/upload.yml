@@ -41,8 +41,9 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_CODE: ${{ github.event.inputs.tiktok_code }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          if [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami 1; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
+          if [ "$TIKTOK_CODE" = "buffercheck" ]; then node upload.mjs --buffer-check 1; elif [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami 1; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
       - name: Save queue state
         if: always()
         run: |
