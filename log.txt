@@ -165,3 +165,8 @@
 [2026-11-27 18:06:46] --- 612-welcome-to-leonida.mp4 (attempt 3) ---
 [2026-11-27 18:09:46] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-27 18:09:46] Failed 3 times - moved to "failed".
+[2026-11-28 17:11:11] --- 613-even-the-beer-moves.mp4 (attempt 1) ---
+[2026-11-28 17:14:11] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
+[2026-11-28 17:14:43] Instagram: OK  https://www.instagram.com/reel/DgSxDdfN4YI/
+[2026-11-28 17:15:23] TikTok:    OK  sent to your TikTok inbox as a draft (SEND_TO_USER_INBOX)
+[2026-11-28 17:15:23] Not finished - will try the missing platform again on the next run.
