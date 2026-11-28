@@ -422,6 +422,14 @@ async function main() {
     console.log('\n  YouTube login renewed. The new token was copied to your clipboard.');
     return;
   }
+  if (args['tiktok-whoami']) {
+    const old = ttLoad();
+    const tok = await ttTokenCall({ grant_type: 'refresh_token', refresh_token: old.refresh_token });
+    ttSave(tok);
+    const u = await jfetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name', { headers: { Authorization: `Bearer ${tok.access_token}` } });
+    log(`TikTok account connected: "${u.data?.user?.display_name}" (scopes: ${tok.scope})`);
+    return;
+  }
   if (args['tiktok-auth']) {
     await tiktokAuth(args['tiktok-auth'], args.redirect || 'https://github.com/yyrlwzwn-ai/gta-uploader');
     return;
