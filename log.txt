@@ -174,3 +174,4 @@
 [2026-11-28 18:02:51] YouTube:   FAILED - YouTube login is needed - run upload-next.bat by hand and log in
 [2026-11-28 18:02:51] Not finished - will try the missing platform again on the next run.
 [2026-11-28 20:31:51] TikTok account connected: "OG GTA 6" (scopes: video.upload,user.info.basic)
+[2026-11-28 20:42:15] Buffer channels: youtube="KpiTan", instagram="real_kpitan", tiktok="gta_6_foryou"
