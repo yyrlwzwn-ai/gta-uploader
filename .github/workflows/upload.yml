@@ -2,8 +2,13 @@ name: Upload next video
 
 on:
   schedule:
-    - cron: '23 16 * * *'  # once a day, aims for ~19:00 Israel time (GitHub often starts late)
-    - cron: '23 17 * * *'  # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
+    # Twice a day: ~22:00 and ~03:00 Israel time. Cron is UTC; these are set for
+    # Israel winter time (UTC+2). In summer time (UTC+3) subtract one hour from each.
+    # Runs start ~35 min early because GitHub often starts scheduled runs late.
+    - cron: '23 19 * * *'  # aims for ~22:00 Israel time
+    - cron: '23 20 * * *'  # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
+    - cron: '23 0 * * *'   # aims for ~03:00 Israel time
+    - cron: '23 1 * * *'   # backup in case GitHub drops the run; skipped if a video went up in the last 3 hours
   workflow_dispatch:
     inputs:
       tiktok_code:
