@@ -51,6 +51,18 @@ jobs:
           if [ $(( N % 2 )) -eq 0 ]; then SLOT=16; else SLOT=18; fi
           echo "New York: $DAY ${HOUR}h - today's slot is ${SLOT}:00"
           if [ "$HOUR" -eq $(( SLOT - 1 )) ] || [ "$HOUR" -eq "$SLOT" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Not this run's slot - nothing to do."; fi
+      - name: Refill queue from incoming when empty
+        if: steps.slot.outputs.go == '1' && !github.event.inputs.tiktok_code
+        run: |
+          # When the queue has no videos left, move the next clip (name order) from
+          # incoming/ into queue/ together with its .json/.ig.mp4, so the daily post never stops.
+          if ls queue/*.mp4 queue/*.mov 2>/dev/null | grep -qv '\.ig\.mp4$'; then echo "Queue still has videos."; exit 0; fi
+          NEXT=$(ls incoming 2>/dev/null | grep -Ei '\.(mp4|mov)$' | grep -vi '\.ig\.mp4$' | sort | head -n 1)
+          if [ -z "$NEXT" ]; then echo "incoming/ is empty too - nothing to post."; exit 0; fi
+          STEM="${NEXT%.*}"
+          mkdir -p queue
+          for f in "incoming/$NEXT" "incoming/$STEM.json" "incoming/$STEM.ig.mp4"; do if [ -f "$f" ]; then git mv "$f" queue/; fi; done
+          echo "Moved $STEM from incoming/ to queue/."
       - name: Upload next video (or connect TikTok)
         if: steps.slot.outputs.go == '1'
         env:

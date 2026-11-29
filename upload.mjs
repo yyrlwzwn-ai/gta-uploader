@@ -303,12 +303,17 @@ async function hostVideo(file) {
   const repo = process.env.GITHUB_REPOSITORY, sha = process.env.GITHUB_SHA;
   if (repo && sha) {
     const rel = path.relative(DIR, file).split(path.sep).map(encodeURIComponent).join('/');
-    const url = `https://raw.githubusercontent.com/${repo}/${sha}/${rel}`;
-    try {
-      const h = await fetch(url, { method: 'HEAD' });
-      if (h.ok) return url;
-      log(`GitHub link for the video not reachable (${h.status}) - is the repo public? Trying litterbox instead.`);
-    } catch (e) { log(`GitHub link check failed (${e.message}) - trying litterbox instead.`); }
+    // A clip the workflow just moved from incoming/ to queue/ is still in incoming/ at this commit.
+    const rels = [rel, ...(rel.startsWith('queue/') ? ['incoming/' + rel.slice(6)] : [])];
+    for (const r of rels) {
+      const url = `https://raw.githubusercontent.com/${repo}/${sha}/${r}`;
+      try {
+        const h = await fetch(url, { method: 'HEAD' });
+        if (h.ok) return url;
+        log(`GitHub link ${r} not reachable (${h.status}).`);
+      } catch (e) { log(`GitHub link check for ${r} failed (${e.message}).`); }
+    }
+    log('No GitHub link for the video - is the repo public? Trying litterbox instead.');
   }
   // Fallback: a temporary public host.
   const fd = new FormData();
