@@ -188,3 +188,8 @@
 [2026-11-28 21:18:34] Done - moved to "posted". 17 video(s) left in the queue.
 [2026-11-28 22:26:34] Last upload was 1.1 hours ago - skipping this run so two videos don't go up back to back.
 [2026-11-28 23:24:53] Last upload was 2.1 hours ago - skipping this run so two videos don't go up back to back.
+[2026-11-29 20:32:31] --- 901-hell-nah.mp4 (attempt 1) ---
+[2026-11-29 20:32:35] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-11-29 20:32:45] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-11-29 20:32:56] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-11-29 20:32:56] Done - moved to "posted". 12 video(s) left in the queue.
