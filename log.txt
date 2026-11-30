@@ -194,3 +194,8 @@
 [2026-11-29 20:32:56] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-11-29 20:32:56] Done - moved to "posted". 12 video(s) left in the queue.
 [2026-11-29 21:30:35] Last upload was 1.0 hours ago - skipping this run so two videos don't go up back to back.
+[2026-11-30 22:52:11] --- 902-its-that-time.mp4 (attempt 1) ---
+[2026-11-30 22:52:14] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-11-30 22:52:24] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-11-30 22:52:35] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-11-30 22:52:35] Done - moved to "posted". 11 video(s) left in the queue.
