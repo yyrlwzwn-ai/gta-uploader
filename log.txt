@@ -199,3 +199,8 @@
 [2026-11-30 22:52:24] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-11-30 22:52:35] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-11-30 22:52:35] Done - moved to "posted". 11 video(s) left in the queue.
+[2026-12-01 21:43:07] --- 903-black-levels.mp4 (attempt 1) ---
+[2026-12-01 21:43:11] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-01 21:43:21] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-01 21:43:32] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-01 21:43:32] Done - moved to "posted". 10 video(s) left in the queue.
