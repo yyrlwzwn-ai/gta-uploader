@@ -204,3 +204,8 @@
 [2026-12-01 21:43:21] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-01 21:43:32] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-01 21:43:32] Done - moved to "posted". 10 video(s) left in the queue.
+[2026-12-02 23:39:46] --- 904-no-way-of-knowing.mp4 (attempt 1) ---
+[2026-12-02 23:39:49] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-02 23:39:59] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-02 23:40:10] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-02 23:40:10] Done - moved to "posted". 9 video(s) left in the queue.
