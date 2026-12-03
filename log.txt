@@ -209,3 +209,8 @@
 [2026-12-02 23:39:59] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-02 23:40:10] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-02 23:40:10] Done - moved to "posted". 9 video(s) left in the queue.
+[2026-12-03 21:38:41] --- 905-is-it-a-boat.mp4 (attempt 1) ---
+[2026-12-03 21:38:45] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-03 21:38:56] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-03 21:39:06] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-03 21:39:06] Done - moved to "posted". 8 video(s) left in the queue.
