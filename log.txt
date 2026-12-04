@@ -219,3 +219,4 @@
 [2026-12-04 22:39:31] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-04 22:39:42] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-04 22:39:42] Done - moved to "posted". 7 video(s) left in the queue.
+[2026-12-04 23:40:53] Last upload was 1.0 hours ago - skipping this run so two videos don't go up back to back.
