@@ -214,3 +214,8 @@
 [2026-12-03 21:38:56] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-03 21:39:06] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-03 21:39:06] Done - moved to "posted". 8 video(s) left in the queue.
+[2026-12-04 22:39:17] --- 906-chicken-not-enough.mp4 (attempt 1) ---
+[2026-12-04 22:39:21] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-04 22:39:31] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-04 22:39:42] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-04 22:39:42] Done - moved to "posted". 7 video(s) left in the queue.
