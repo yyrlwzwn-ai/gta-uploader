@@ -220,3 +220,8 @@
 [2026-12-04 22:39:42] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-04 22:39:42] Done - moved to "posted". 7 video(s) left in the queue.
 [2026-12-04 23:40:53] Last upload was 1.0 hours ago - skipping this run so two videos don't go up back to back.
+[2026-12-05 20:31:58] --- 907-he-forgot-the-code.mp4 (attempt 1) ---
+[2026-12-05 20:32:01] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-05 20:32:12] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-05 20:32:23] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-05 20:32:23] Done - moved to "posted". 6 video(s) left in the queue.
