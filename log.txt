@@ -226,3 +226,8 @@
 [2026-12-05 20:32:23] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-05 20:32:23] Done - moved to "posted". 6 video(s) left in the queue.
 [2026-12-05 21:29:04] Last upload was 0.9 hours ago - skipping this run so two videos don't go up back to back.
+[2026-12-06 22:29:36] --- 908-holy-crap.mp4 (attempt 1) ---
+[2026-12-06 22:29:39] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-06 22:29:50] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-06 22:30:01] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-06 22:30:01] Done - moved to "posted". 5 video(s) left in the queue.
