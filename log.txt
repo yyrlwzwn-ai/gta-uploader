@@ -237,3 +237,8 @@
 [2026-12-07 20:45:45] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-07 20:45:55] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-07 20:45:55] Done - moved to "posted". 4 video(s) left in the queue.
+[2026-12-08 22:40:46] --- 1201-personal-celsius.mp4 (attempt 1) ---
+[2026-12-08 22:40:51] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-08 22:41:01] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-08 22:41:12] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-08 22:41:12] Done - moved to "posted". 21 video(s) left in the queue.
