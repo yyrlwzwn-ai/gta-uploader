@@ -253,3 +253,8 @@
 [2026-12-10 22:57:37] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-10 22:57:47] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-10 22:57:47] Done - moved to "posted". 19 video(s) left in the queue.
+[2026-12-11 20:52:44] --- 1204-corrientes.mp4 (attempt 1) ---
+[2026-12-11 20:52:49] YouTube:   OK  sent to Buffer (KpiTan), publishing now
+[2026-12-11 20:53:00] Instagram: OK  sent to Buffer (real_kpitan), publishing now
+[2026-12-11 20:53:11] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
+[2026-12-11 20:53:11] Done - moved to "posted". 18 video(s) left in the queue.
