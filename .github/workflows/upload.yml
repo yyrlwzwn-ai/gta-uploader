@@ -2,13 +2,12 @@ name: Upload next video
 
 on:
   schedule:
-    # One video a day, alternating 16:00 and 18:00 US Eastern time (New York):
-    # one day at 16:00, the next day at 18:00, and so on. GitHub cron is UTC and the
-    # US changes clocks, so this fires at :43 every hour 19-23 UTC and the
-    # "Check today's time slot" step below decides whether this run should upload.
-    # Each slot gets a run ~17 min before it and a backup an hour later; the backup
-    # is skipped by upload.mjs if a video went up in the last 3 hours.
-    - cron: '43 19-23 * * *'
+    # One video a day, rotating 14:00 -> 16:00 -> 17:30 US Eastern time (New York),
+    # then repeating. GitHub cron is UTC and the US changes clocks, so this fires at
+    # :13 and :43 every hour 17-23 UTC and the "Check today's time slot" step below
+    # decides whether this run should upload. Each slot gets a run ~17 min before it
+    # plus backups; a backup is skipped by upload.mjs if a video went up in the last 3 hours.
+    - cron: '13,43 17-23 * * *'
   workflow_dispatch:
     inputs:
       tiktok_code:
@@ -46,11 +45,11 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           DAY=$(TZ=America/New_York date +%F)
-          HOUR=$(TZ=America/New_York date +%-H)
+          NOW=$(( 10#$(TZ=America/New_York date +%H) * 60 + 10#$(TZ=America/New_York date +%M) ))
           N=$(( $(date -u -d "$DAY" +%s) / 86400 ))
-          if [ $(( N % 2 )) -eq 0 ]; then SLOT=16; else SLOT=18; fi
-          echo "New York: $DAY ${HOUR}h - today's slot is ${SLOT}:00"
-          if [ "$HOUR" -eq $(( SLOT - 1 )) ] || [ "$HOUR" -eq "$SLOT" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Not this run's slot - nothing to do."; fi
+          case $(( N % 3 )) in 0) SLOT=840;; 1) SLOT=960;; *) SLOT=1050;; esac   # 14:00 / 16:00 / 17:30
+          printf 'New York: %s %02d:%02d - today'"'"'s slot is %02d:%02d\n' "$DAY" $((NOW/60)) $((NOW%60)) $((SLOT/60)) $((SLOT%60))
+          if [ "$NOW" -ge $(( SLOT - 25 )) ] && [ "$NOW" -lt $(( SLOT + 70 )) ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Not this run's slot - nothing to do."; fi
       - name: Refill queue from incoming when empty
         if: steps.slot.outputs.go == '1' && !github.event.inputs.tiktok_code
         run: |
