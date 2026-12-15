@@ -267,3 +267,48 @@
 [2026-12-15 05:40:37] youtube: FAILED - LimitReachedError: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.
 [2026-12-15 05:40:37] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-15T19:00:00.000Z
 [2026-12-15 05:40:38] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-15T19:00:00.000Z
+[2026-12-15 05:41:43] --- 1103-trainwreck-multi-hit (scheduled for 2026-12-16T21:00:00.000Z) ---
+[2026-12-15 05:41:44] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-16T21:00:00.000Z
+[2026-12-15 05:41:45] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-16T21:00:00.000Z
+[2026-12-15 05:41:45] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-16T21:00:00.000Z
+[2026-12-15 05:41:45] 1103-trainwreck-multi-hit: sent to Buffer on all platforms.
+[2026-12-15 05:41:45] --- 1104-xqc-ethan-call (scheduled for 2026-12-17T22:30:00.000Z) ---
+[2026-12-15 05:41:46] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-17T22:30:00.000Z
+[2026-12-15 05:41:47] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-17T22:30:00.000Z
+[2026-12-15 05:41:47] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-17T22:30:00.000Z
+[2026-12-15 05:41:47] 1104-xqc-ethan-call: sent to Buffer on all platforms.
+[2026-12-15 05:41:47] --- 1105-clav-weight-guess (scheduled for 2026-12-18T19:00:00.000Z) ---
+[2026-12-15 05:41:48] youtube: FAILED - LimitReachedError: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.
+[2026-12-15 05:41:48] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-18T19:00:00.000Z
+[2026-12-15 05:41:49] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-18T19:00:00.000Z
+[2026-12-15 05:41:49] --- 1106-tw-destiny-wife (scheduled for 2026-12-19T21:00:00.000Z) ---
+[2026-12-15 05:41:50] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-19T21:00:00.000Z
+[2026-12-15 05:41:50] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-19T21:00:00.000Z
+[2026-12-15 05:41:51] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-19T21:00:00.000Z
+[2026-12-15 05:41:51] 1106-tw-destiny-wife: sent to Buffer on all platforms.
+[2026-12-15 05:41:51] --- 1107-xqc-caller (scheduled for 2026-12-20T22:30:00.000Z) ---
+[2026-12-15 05:41:52] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-20T22:30:00.000Z
+[2026-12-15 05:41:53] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-20T22:30:00.000Z
+[2026-12-15 05:41:53] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-20T22:30:00.000Z
+[2026-12-15 05:41:53] 1107-xqc-caller: sent to Buffer on all platforms.
+[2026-12-15 05:41:53] --- 1108-tw-full-screen (scheduled for 2026-12-21T19:00:00.000Z) ---
+[2026-12-15 05:41:54] youtube: FAILED - LimitReachedError: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.
+[2026-12-15 05:41:55] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-21T19:00:00.000Z
+[2026-12-15 05:41:55] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-21T19:00:00.000Z
+[2026-12-15 05:41:55] --- 1109-clav-wrong-question (scheduled for 2026-12-22T21:00:00.000Z) ---
+[2026-12-15 05:41:56] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-22T21:00:00.000Z
+[2026-12-15 05:41:57] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-22T21:00:00.000Z
+[2026-12-15 05:41:57] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-22T21:00:00.000Z
+[2026-12-15 05:41:57] 1109-clav-wrong-question: sent to Buffer on all platforms.
+[2026-12-15 05:41:57] --- 1110-tw-adin-destiny-fight (scheduled for 2026-12-23T22:30:00.000Z) ---
+[2026-12-15 05:41:58] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-23T22:30:00.000Z
+[2026-12-15 05:41:58] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-23T22:30:00.000Z
+[2026-12-15 05:41:59] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-23T22:30:00.000Z
+[2026-12-15 05:41:59] 1110-tw-adin-destiny-fight: sent to Buffer on all platforms.
+[2026-12-15 05:41:59] --- 1111-xqc-documentary (scheduled for 2026-12-24T19:00:00.000Z) ---
+[2026-12-15 05:42:00] youtube: FAILED - LimitReachedError: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.
+[2026-12-15 05:42:00] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-24T19:00:00.000Z
+[2026-12-15 05:42:01] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-24T19:00:00.000Z
+[2026-12-15 05:42:01] --- 1102-adin-vegas-jet (scheduled for 2026-12-25T21:00:00.000Z) ---
+[2026-12-15 05:42:02] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-25T21:00:00.000Z
+[2026-12-15 05:42:02] 1102-adin-vegas-jet: sent to Buffer on all platforms.
