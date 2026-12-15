@@ -258,3 +258,12 @@
 [2026-12-11 20:53:00] Instagram: OK  sent to Buffer (real_kpitan), publishing now
 [2026-12-11 20:53:11] TikTok:    OK  sent to Buffer (gta_6_foryou), publishing now
 [2026-12-11 20:53:11] Done - moved to "posted". 18 video(s) left in the queue.
+[2026-12-15 05:40:10] --- 1101-trainwreck-max-win (now) ---
+[2026-12-15 05:40:14] youtube: OK (KpiTan) status=sent dueAt=2026-12-15T05:40:12.797Z
+[2026-12-15 05:40:25] instagram: OK (real_kpitan) status=sending dueAt=2026-12-15T05:40:15.401Z
+[2026-12-15 05:40:36] tiktok: OK (gta_6_foryou) status=sending dueAt=2026-12-15T05:40:26.138Z
+[2026-12-15 05:40:36] 1101-trainwreck-max-win: sent to Buffer on all platforms.
+[2026-12-15 05:40:36] --- 1102-adin-vegas-jet (scheduled for 2026-12-15T19:00:00.000Z) ---
+[2026-12-15 05:40:37] youtube: FAILED - LimitReachedError: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.
+[2026-12-15 05:40:37] instagram: OK (real_kpitan) status=scheduled dueAt=2026-12-15T19:00:00.000Z
+[2026-12-15 05:40:38] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2026-12-15T19:00:00.000Z
