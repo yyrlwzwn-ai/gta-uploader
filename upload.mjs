@@ -464,7 +464,7 @@ async function runNextInner(cfg) {
   else log('Not finished - will try the missing platform again on the next run.');
 }
 
-const bufferGet = async (id) => (await bq('query($i: PostInput!) { post(input: $i) { id status dueAt } }', { i: { id } })).post;
+const bufferGet = async (id) => (await bq('query($i: PostInput!) { post(input: $i) { id status dueAt externalLink error { message } } }', { i: { id } })).post;
 // "delete" in schedule.json: takes a clip's not-yet-published posts out of Buffer.
 async function unschedule(statePath, stem, services) {
   const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
@@ -495,6 +495,7 @@ async function runPlan(cfg) {
   const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
   let bad = 0;
   for (const [stem, when] of Object.entries(plan)) {
+    if (when === 'status') continue;   // only print where everything stands
     if (when === 'delete') { if (!(await unschedule(path.join(P, stem + '.state.json'), stem, services))) bad++; continue; }
     const file = path.join(Q, stem + '.mp4'), statePath = path.join(Q, stem + '.state.json');
     if (!fs.existsSync(file)) continue;   // already sent earlier
@@ -524,13 +525,13 @@ async function runPlan(cfg) {
     } else bad++;
   }
   // Show where every clip sent from here stands in Buffer.
-  if (Object.values(plan).includes('delete')) {
-    for (const f of fs.readdirSync(P).filter((x) => /^11\d\d-.*\.state\.json$/.test(x)).sort()) {
+  if (Object.values(plan).some((v) => v === 'delete' || v === 'status')) {
+    for (const f of fs.readdirSync(P).filter((x) => /^1[12]\d\d-.*\.state\.json$/.test(x)).sort()) {
       const st = JSON.parse(fs.readFileSync(path.join(P, f), 'utf8')), out = [];
       for (const svc of services) {
         const id = /^buffer (\S+)/.exec(st[svc] || '')?.[1];
         if (!id) { out.push(`${svc}=${st[svc]}`); continue; }
-        try { const x = await bufferGet(id); out.push(`${svc}=${x.status} ${x.dueAt}`); } catch (e) { out.push(`${svc}=? (${e.message})`); }
+        try { const x = await bufferGet(id); out.push(`${svc}=${x.status} ${x.status === 'error' ? '(' + x.error?.message + ')' : x.externalLink || x.dueAt}`); } catch (e) { out.push(`${svc}=? (${e.message})`); }
       }
       log(`status ${f.replace('.state.json', '')}: ${out.join(' | ')}`);
     }
