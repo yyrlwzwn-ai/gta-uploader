@@ -464,6 +464,27 @@ async function runNextInner(cfg) {
   else log('Not finished - will try the missing platform again on the next run.');
 }
 
+const bufferGet = async (id) => (await bq('query($i: PostInput!) { post(input: $i) { id status dueAt } }', { i: { id } })).post;
+// "delete" in schedule.json: takes a clip's not-yet-published posts out of Buffer.
+async function unschedule(statePath, stem, services) {
+  const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  let ok = true;
+  for (const svc of services) {
+    const id = /^buffer (\S+)/.exec(state[svc] || '')?.[1];
+    if (!id) continue;
+    try {
+      const post = await bufferGet(id);
+      if (post.status !== 'scheduled') { log(`${stem} ${svc}: status is ${post.status} - not removed`); ok = false; continue; }
+      const r = (await bq('mutation($i: DeletePostInput!) { deletePost(input: $i) { __typename ... on VoidMutationError { message } } }', { i: { id } })).deletePost;
+      if (r.__typename !== 'DeletePostSuccess') throw new Error(r.message || r.__typename);
+      state[svc] = `removed from Buffer (${id})`;
+      log(`${stem} ${svc}: removed from Buffer (was due ${post.dueAt})`);
+    } catch (e) { ok = false; log(`${stem} ${svc}: FAILED to remove - ${e.message}`); }
+    fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+  }
+  return ok;
+}
+
 // Sends the clips listed in schedule.json ({"<clip name>": "now" | "<UTC ISO time>"}) to Buffer,
 // which publishes them by itself at that time. Safe to re-run: a platform already sent is skipped.
 async function runPlan(cfg) {
@@ -474,6 +495,7 @@ async function runPlan(cfg) {
   const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
   let bad = 0;
   for (const [stem, when] of Object.entries(plan)) {
+    if (when === 'delete') { if (!(await unschedule(path.join(P, stem + '.state.json'), stem, services))) bad++; continue; }
     const file = path.join(Q, stem + '.mp4'), statePath = path.join(Q, stem + '.state.json');
     if (!fs.existsSync(file)) continue;   // already sent earlier
     const dueAt = when === 'now' ? null : new Date(when).toISOString();
@@ -500,6 +522,18 @@ async function runPlan(cfg) {
       for (const x of ['.mp4', '.json', '.state.json']) if (fs.existsSync(path.join(Q, stem + x))) fs.renameSync(path.join(Q, stem + x), path.join(P, stem + x));
       log(`${stem}: sent to Buffer on all platforms.`);
     } else bad++;
+  }
+  // Show where every clip sent from here stands in Buffer.
+  if (Object.values(plan).includes('delete')) {
+    for (const f of fs.readdirSync(P).filter((x) => /^11\d\d-.*\.state\.json$/.test(x)).sort()) {
+      const st = JSON.parse(fs.readFileSync(path.join(P, f), 'utf8')), out = [];
+      for (const svc of services) {
+        const id = /^buffer (\S+)/.exec(st[svc] || '')?.[1];
+        if (!id) { out.push(`${svc}=${st[svc]}`); continue; }
+        try { const x = await bufferGet(id); out.push(`${svc}=${x.status} ${x.dueAt}`); } catch (e) { out.push(`${svc}=? (${e.message})`); }
+      }
+      log(`status ${f.replace('.state.json', '')}: ${out.join(' | ')}`);
+    }
   }
   if (bad) process.exitCode = 1;
 }
