@@ -325,17 +325,18 @@ async function hostVideo(file) {
   if (!r.ok || !/^https:\/\//.test(t)) throw new Error(`could not host the video for Buffer: ${r.status} ${t.slice(0, 200)}`);
   return t;
 }
-async function bufferPost({ channel, url, text, title }) {
+async function bufferPost({ channel, url, text, title, dueAt }) {
   const md = {
     youtube: { youtube: { title: title.slice(0, 100), categoryId: '20', privacy: 'public', type: 'short', madeForKids: false, notifySubscribers: true } },
     instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
     tiktok: { tiktok: {} },
   }[channel.service];
   const d = await bq(`mutation($i: CreatePostInput!) { createPost(input: $i) {
-      __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`,
-    { i: { channelId: channel.id, text, schedulingType: 'automatic', mode: 'shareNow', assets: [{ video: { url } }], ...(md ? { metadata: md } : {}) } });
+      __typename ... on PostActionSuccess { post { id status dueAt } } ... on MutationError { message } } }`,
+    { i: { channelId: channel.id, text, schedulingType: 'automatic', ...(dueAt ? { mode: 'customScheduled', dueAt } : { mode: 'shareNow' }), assets: [{ video: { url } }], ...(md ? { metadata: md } : {}) } });
   const r = d.createPost;
   if (r.__typename !== 'PostActionSuccess') throw new Error(`${r.__typename}: ${r.message || ''}`);
+  bufferPost.last = r.post;
   return r.post.id;
 }
 
@@ -463,6 +464,46 @@ async function runNextInner(cfg) {
   else log('Not finished - will try the missing platform again on the next run.');
 }
 
+// Sends the clips listed in schedule.json ({"<clip name>": "now" | "<UTC ISO time>"}) to Buffer,
+// which publishes them by itself at that time. Safe to re-run: a platform already sent is skipped.
+async function runPlan(cfg) {
+  if (!bufferOn()) throw new Error('BUFFER_API_KEY is missing');
+  const Q = path.join(DIR, 'queue'), P = path.join(DIR, 'posted');
+  const plan = JSON.parse(fs.readFileSync(path.join(DIR, 'schedule.json'), 'utf8'));
+  const services = ['youtube', 'instagram', 'tiktok'];
+  const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
+  let bad = 0;
+  for (const [stem, when] of Object.entries(plan)) {
+    const file = path.join(Q, stem + '.mp4'), statePath = path.join(Q, stem + '.state.json');
+    if (!fs.existsSync(file)) continue;   // already sent earlier
+    const dueAt = when === 'now' ? null : new Date(when).toISOString();
+    if (dueAt && Date.parse(dueAt) < Date.now() + 5 * 60000) { log(`${stem}: time ${when} has passed - not sent`); bad++; continue; }
+    const meta = JSON.parse(fs.readFileSync(path.join(Q, stem + '.json'), 'utf8'));
+    const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : { attempts: 0 };
+    let title = meta.title;
+    if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
+    log(`--- ${stem} (${dueAt ? 'scheduled for ' + dueAt : 'now'}) ---`);
+    const url = await hostVideo(file);
+    if (dueAt && !url.startsWith('https://raw.githubusercontent.com/')) { log('No permanent video link - not scheduled'); bad++; continue; }
+    state.hosted = url; state.hostedAt = Date.now();
+    for (const svc of services) {
+      if (state[svc]) continue;
+      const c = chans.find((x) => x.service === svc);
+      if (!c) { log(`${svc}: FAILED - not connected in Buffer`); continue; }
+      try {
+        state[svc] = `buffer ${await bufferPost({ channel: c, url, text: meta.caption || title, title, dueAt })}`;
+        log(`${svc}: OK (${c.displayName || c.name}) status=${bufferPost.last.status} dueAt=${bufferPost.last.dueAt}`);
+      } catch (e) { log(`${svc}: FAILED - ${e.message}`); }
+      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+    }
+    if (services.every((k) => state[k])) {
+      for (const x of ['.mp4', '.json', '.state.json']) if (fs.existsSync(path.join(Q, stem + x))) fs.renameSync(path.join(Q, stem + x), path.join(P, stem + x));
+      log(`${stem}: sent to Buffer on all platforms.`);
+    } else bad++;
+  }
+  if (bad) process.exitCode = 1;
+}
+
 // Only one upload run at a time (two scheduled runs can start together after the PC was off).
 async function runNext(cfg) {
   const lock = path.join(DIR, 'upload.lock');
@@ -531,6 +572,10 @@ async function main() {
   }
   if (args.next && fs.existsSync(path.join(DIR, 'ig-debug.txt'))) {
     await igDebug(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
+    return;
+  }
+  if (args.plan) {
+    await runPlan(JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8').replace(/^\uFEFF/, '').trim()));
     return;
   }
   if (args.next) {

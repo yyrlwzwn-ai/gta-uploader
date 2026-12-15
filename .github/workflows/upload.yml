@@ -1,13 +1,11 @@
 name: Upload next video
 
 on:
-  schedule:
-    # One video a day, rotating 14:00 -> 16:00 -> 17:30 US Eastern time (New York),
-    # then repeating. GitHub often drops or delays scheduled runs, so this fires every
-    # 20 minutes all day; the "Check today's time slot" step uploads on the first run
-    # at/after today's slot (from 25 min before it) if nothing went up yet today (NY date,
-    # read from log.txt). A late run still posts the same day - never twice a day.
-    - cron: '7,27,47 * * * *'
+  # GitHub stopped firing the cron here, so nothing depends on it any more: pushing
+  # schedule.json sends the listed clips to Buffer, which publishes them at their time.
+  push:
+    branches: [main]
+    paths: ['schedule.json']
   workflow_dispatch:
     inputs:
       tiktok_code:
@@ -55,7 +53,7 @@ jobs:
           elif [ "$NOW" -ge $(( SLOT - 25 )) ]; then echo "go=1" >> "$GITHUB_OUTPUT"
           else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Before today's slot - nothing to do."; fi
       - name: Refill queue from incoming when empty
-        if: steps.slot.outputs.go == '1' && !github.event.inputs.tiktok_code
+        if: steps.slot.outputs.go == '1' && github.event_name != 'push' && !github.event.inputs.tiktok_code
         run: |
           # When the queue has no videos left, move the next clip (name order) from
           # incoming/ into queue/ together with its .json/.ig.mp4, so the daily post never stops.
@@ -74,7 +72,7 @@ jobs:
           TIKTOK_CODE: ${{ github.event.inputs.tiktok_code }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          if [ "$TIKTOK_CODE" = "buffercheck" ]; then node upload.mjs --buffer-check 1; elif [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami 1; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
+          if [ "${{ github.event_name }}" = "push" ]; then node upload.mjs --plan 1; elif [ "$TIKTOK_CODE" = "buffercheck" ]; then node upload.mjs --buffer-check 1; elif [ "$TIKTOK_CODE" = "whoami" ]; then node upload.mjs --tiktok-whoami 1; elif [ -n "$TIKTOK_CODE" ]; then node upload.mjs --tiktok-auth "$TIKTOK_CODE"; else node upload.mjs --next; fi
       - name: Save queue state
         if: always()
         run: |
