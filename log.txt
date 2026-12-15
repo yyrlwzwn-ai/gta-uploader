@@ -321,3 +321,20 @@
 [2026-12-15 05:42:52] --- 1111-xqc-documentary (scheduled for 2026-12-23T19:00:00.000Z) ---
 [2026-12-15 05:42:54] youtube: OK (KpiTan) status=scheduled dueAt=2026-12-23T19:00:00.000Z
 [2026-12-15 05:42:54] 1111-xqc-documentary: sent to Buffer on all platforms.
+[2026-12-15 17:58:27] 1103-trainwreck-multi-hit youtube: removed from Buffer (was due 2026-12-16T21:00:00.000Z)
+[2026-12-15 17:58:27] 1103-trainwreck-multi-hit instagram: removed from Buffer (was due 2026-12-16T21:00:00.000Z)
+[2026-12-15 17:58:28] 1103-trainwreck-multi-hit tiktok: removed from Buffer (was due 2026-12-16T21:00:00.000Z)
+[2026-12-15 17:58:28] 1108-tw-full-screen youtube: removed from Buffer (was due 2026-12-20T19:00:00.000Z)
+[2026-12-15 17:58:29] 1108-tw-full-screen instagram: removed from Buffer (was due 2026-12-21T19:00:00.000Z)
+[2026-12-15 17:58:29] 1108-tw-full-screen tiktok: removed from Buffer (was due 2026-12-21T19:00:00.000Z)
+[2026-12-15 17:58:30] status 1101-trainwreck-max-win: youtube=sent 2026-12-15T05:40:12.797Z | instagram=sent 2026-12-15T05:40:15.401Z | tiktok=error 2026-12-15T05:40:26.138Z
+[2026-12-15 17:58:30] status 1102-adin-vegas-jet: youtube=scheduled 2026-12-25T21:00:00.000Z | instagram=scheduled 2026-12-15T19:00:00.000Z | tiktok=scheduled 2026-12-15T19:00:00.000Z
+[2026-12-15 17:58:30] status 1103-trainwreck-multi-hit: youtube=removed from Buffer (6b20d31856bbeac7780b6acd) | instagram=removed from Buffer (6b20d319eb329bc9ebc8e9c7) | tiktok=removed from Buffer (6b20d31956bbeac7780b6ace)
+[2026-12-15 17:58:31] status 1104-xqc-ethan-call: youtube=scheduled 2026-12-17T22:30:00.000Z | instagram=scheduled 2026-12-17T22:30:00.000Z | tiktok=scheduled 2026-12-17T22:30:00.000Z
+[2026-12-15 17:58:31] status 1105-clav-weight-guess: youtube=scheduled 2026-12-17T19:00:00.000Z | instagram=scheduled 2026-12-18T19:00:00.000Z | tiktok=scheduled 2026-12-18T19:00:00.000Z
+[2026-12-15 17:58:32] status 1106-tw-destiny-wife: youtube=scheduled 2026-12-19T21:00:00.000Z | instagram=scheduled 2026-12-19T21:00:00.000Z | tiktok=scheduled 2026-12-19T21:00:00.000Z
+[2026-12-15 17:58:32] status 1107-xqc-caller: youtube=scheduled 2026-12-20T22:30:00.000Z | instagram=scheduled 2026-12-20T22:30:00.000Z | tiktok=scheduled 2026-12-20T22:30:00.000Z
+[2026-12-15 17:58:32] status 1108-tw-full-screen: youtube=removed from Buffer (6b20d35c08e878e28e76a223) | instagram=removed from Buffer (6b20d32308e878e28e768e8a) | tiktok=removed from Buffer (6b20d32354d6a426baa05912)
+[2026-12-15 17:58:33] status 1109-clav-wrong-question: youtube=scheduled 2026-12-22T21:00:00.000Z | instagram=scheduled 2026-12-22T21:00:00.000Z | tiktok=scheduled 2026-12-22T21:00:00.000Z
+[2026-12-15 17:58:33] status 1110-tw-adin-destiny-fight: youtube=scheduled 2026-12-23T22:30:00.000Z | instagram=scheduled 2026-12-23T22:30:00.000Z | tiktok=scheduled 2026-12-23T22:30:00.000Z
+[2026-12-15 17:58:34] status 1111-xqc-documentary: youtube=scheduled 2026-12-23T19:00:00.000Z | instagram=scheduled 2026-12-24T19:00:00.000Z | tiktok=scheduled 2026-12-24T19:00:00.000Z
