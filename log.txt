@@ -497,3 +497,12 @@
 [2026-12-25 21:06:48] status 1206-jr-future-kids: youtube=scheduled 2027-01-02T21:00:00.000Z | instagram=scheduled 2027-01-02T22:30:00.000Z | tiktok=scheduled 2027-01-02T22:30:00.000Z
 [2026-12-25 21:06:48] status 1207-jr-roster: youtube=scheduled 2027-01-03T19:00:00.000Z | instagram=scheduled 2027-01-03T19:00:00.000Z | tiktok=scheduled 2027-01-03T19:00:00.000Z
 [2026-12-25 21:06:48] status 1208-jr-love-you: youtube=scheduled 2027-01-04T21:00:00.000Z | instagram=scheduled 2027-01-04T21:00:00.000Z | tiktok=scheduled 2027-01-04T21:00:00.000Z
+[2026-12-25 21:35:13] --- 1209-jr-snap-streak (scheduled for 2027-01-05T22:30:00.000Z) ---
+[2026-12-25 21:35:15] youtube: FAILED - LimitReachedError: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.
+[2026-12-25 21:35:15] --- 1210-jr-ring-first (scheduled for 2027-01-06T19:00:00.000Z) ---
+[2026-12-25 21:35:16] youtube: FAILED - LimitReachedError: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.
+[2026-12-25 21:35:16] tiktok: FAILED - LimitReachedError: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.
+[2026-12-25 21:35:16] --- 1211-jr-eye-contact (scheduled for 2027-01-07T21:00:00.000Z) ---
+[2026-12-25 21:35:17] GitHub link queue/1211-jr-eye-contact.mp4 not reachable (503).
+[2026-12-25 21:35:17] GitHub link incoming/1211-jr-eye-contact.mp4 not reachable (404).
+[2026-12-25 21:35:17] No GitHub link for the video - is the repo public? Trying litterbox instead.
