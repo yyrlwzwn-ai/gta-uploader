@@ -519,7 +519,10 @@ async function runPlan(cfg) {
   const services = ['youtube', 'instagram', 'tiktok'];
   const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
   let bad = 0;
-  for (const [stem, when] of Object.entries(plan)) {
+  for (let [stem, when] of Object.entries(plan)) {
+    // "<time>|youtube=<time>": a different time for YouTube (it allows 1 post per Israel day).
+    let ytWhen = null;
+    if (when.includes('|youtube=')) [when, ytWhen] = when.split('|youtube=');
     if (when.startsWith('retry:')) { if (!(await retryFailed(stem, new Date(when.slice(6)).toISOString(), cfg, services, chans))) bad++; continue; }
     if (when === 'status') continue;   // only print where everything stands
     if (when === 'delete') { if (!(await unschedule(path.join(P, stem + '.state.json'), stem, services))) bad++; continue; }
@@ -540,7 +543,8 @@ async function runPlan(cfg) {
       const c = chans.find((x) => x.service === svc);
       if (!c) { log(`${svc}: FAILED - not connected in Buffer`); continue; }
       try {
-        state[svc] = `buffer ${await bufferPost({ channel: c, url, text: meta.caption || title, title, dueAt })}`;
+        const due = svc === 'youtube' && ytWhen ? new Date(ytWhen).toISOString() : dueAt;
+        state[svc] = `buffer ${await bufferPost({ channel: c, url, text: meta.caption || title, title, dueAt: due })}`;
         log(`${svc}: OK (${c.displayName || c.name}) status=${bufferPost.last.status} dueAt=${bufferPost.last.dueAt}`);
       } catch (e) { log(`${svc}: FAILED - ${e.message}`); }
       fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
