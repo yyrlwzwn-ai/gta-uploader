@@ -465,6 +465,31 @@ async function runNextInner(cfg) {
 }
 
 const bufferGet = async (id) => (await bq('query($i: PostInput!) { post(input: $i) { id status dueAt externalLink error { message } } }', { i: { id } })).post;
+// "retry:<UTC time>" in schedule.json: posts again, at that time, on every platform where
+// Buffer reported the clip's post as failed (status error). Uses the clip's pinned GitHub link.
+async function retryFailed(stem, dueAt, cfg, services, chans) {
+  const P = path.join(DIR, 'posted'), statePath = path.join(P, stem + '.state.json');
+  const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  const meta = JSON.parse(fs.readFileSync(path.join(P, stem + '.json'), 'utf8'));
+  let title = meta.title;
+  if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
+  if (!(await fetch(state.hosted, { method: 'HEAD' })).ok) { log(`${stem}: video link not reachable - not retried`); return false; }
+  let ok = true;
+  for (const svc of services) {
+    const id = /^buffer (\S+)/.exec(state[svc] || '')?.[1];
+    if (!id) continue;
+    try {
+      if ((await bufferGet(id)).status !== 'error') continue;
+      const c = chans.find((x) => x.service === svc);
+      const nid = await bufferPost({ channel: c, url: state.hosted, text: meta.caption || title, title, dueAt });
+      state[svc] = `buffer ${nid}`;
+      log(`${stem} ${svc}: retried (${c.displayName || c.name}) status=${bufferPost.last.status} dueAt=${bufferPost.last.dueAt}`);
+    } catch (e) { ok = false; log(`${stem} ${svc}: retry FAILED - ${e.message}`); }
+    fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+  }
+  return ok;
+}
+
 // "delete" in schedule.json: takes a clip's not-yet-published posts out of Buffer.
 async function unschedule(statePath, stem, services) {
   const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
@@ -495,6 +520,7 @@ async function runPlan(cfg) {
   const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
   let bad = 0;
   for (const [stem, when] of Object.entries(plan)) {
+    if (when.startsWith('retry:')) { if (!(await retryFailed(stem, new Date(when.slice(6)).toISOString(), cfg, services, chans))) bad++; continue; }
     if (when === 'status') continue;   // only print where everything stands
     if (when === 'delete') { if (!(await unschedule(path.join(P, stem + '.state.json'), stem, services))) bad++; continue; }
     const file = path.join(Q, stem + '.mp4'), statePath = path.join(Q, stem + '.state.json');
