@@ -297,7 +297,7 @@ async function bufferChannels() {
   }
   return out;
 }
-async function hostVideo(file) {
+async function hostVideo(file, pinnedOnly = false) {
   // First choice: the file's own link on GitHub, pinned to this run's commit so it
   // keeps working after the video is moved out of the queue. Needs a public repo.
   const repo = process.env.GITHUB_REPOSITORY, sha = process.env.GITHUB_SHA;
@@ -305,14 +305,18 @@ async function hostVideo(file) {
     const rel = path.relative(DIR, file).split(path.sep).map(encodeURIComponent).join('/');
     // A clip the workflow just moved from incoming/ to queue/ is still in incoming/ at this commit.
     const rels = [rel, ...(rel.startsWith('queue/') ? ['incoming/' + rel.slice(6)] : [])];
-    for (const r of rels) {
-      const url = `https://raw.githubusercontent.com/${repo}/${sha}/${r}`;
-      try {
-        const h = await fetch(url, { method: 'HEAD' });
-        if (h.ok) return url;
-        log(`GitHub link ${r} not reachable (${h.status}).`);
-      } catch (e) { log(`GitHub link check for ${r} failed (${e.message}).`); }
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      for (const r of rels) {
+        const url = `https://raw.githubusercontent.com/${repo}/${sha}/${r}`;
+        try {
+          const h = await fetch(url, { method: 'HEAD' });
+          if (h.ok) return url;
+          log(`GitHub link ${r} not reachable (${h.status}).`);
+        } catch (e) { log(`GitHub link check for ${r} failed (${e.message}).`); }
+      }
+      if (attempt < 4) await new Promise((res) => setTimeout(res, 15000 * attempt));   // GitHub sometimes answers 503 for a moment
     }
+    if (pinnedOnly) throw new Error('GitHub link for the video is not reachable right now');
     log('No GitHub link for the video - is the repo public? Trying litterbox instead.');
   }
   // Fallback: a temporary public host.
@@ -535,7 +539,8 @@ async function runPlan(cfg) {
     let title = meta.title;
     if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
     log(`--- ${stem} (${dueAt ? 'scheduled for ' + dueAt : 'now'}) ---`);
-    const url = await hostVideo(file);
+    let url;
+    try { url = await hostVideo(file, true); } catch (e) { log(`${stem}: ${e.message} - will try again next run`); bad++; continue; }
     if (dueAt && !url.startsWith('https://raw.githubusercontent.com/')) { log('No permanent video link - not scheduled'); bad++; continue; }
     state.hosted = url; state.hostedAt = Date.now();
     for (const svc of services) {
