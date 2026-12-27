@@ -472,6 +472,7 @@ const bufferGet = async (id) => (await bq('query($i: PostInput!) { post(input: $
 // "retry:<UTC time>" in schedule.json: posts again, at that time, on every platform where
 // Buffer reported the clip's post as failed (status error). Uses the clip's pinned GitHub link.
 async function retryFailed(stem, dueAt, cfg, services, chans) {
+  if (Date.parse(dueAt) < Date.now() + 5 * 60000) return true;   // its time has passed
   const P = path.join(DIR, 'posted'), statePath = path.join(P, stem + '.state.json');
   const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   const meta = JSON.parse(fs.readFileSync(path.join(P, stem + '.json'), 'utf8'));
@@ -488,7 +489,7 @@ async function retryFailed(stem, dueAt, cfg, services, chans) {
       const nid = await bufferPost({ channel: c, url: state.hosted, text: meta.caption || title, title, dueAt });
       state[svc] = `buffer ${nid}`;
       log(`${stem} ${svc}: retried (${c.displayName || c.name}) status=${bufferPost.last.status} dueAt=${bufferPost.last.dueAt}`);
-    } catch (e) { ok = false; log(`${stem} ${svc}: retry FAILED - ${e.message}`); }
+    } catch (e) { if (!isFull(e)) ok = false; log(`${stem} ${svc}: retry ${isFull(e) ? 'waits for a free Buffer slot' : 'FAILED - ' + e.message}`); }
     fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
   }
   return ok;
@@ -514,6 +515,38 @@ async function unschedule(statePath, stem, services) {
   return ok;
 }
 
+// Buffer's free plan holds 10 scheduled posts per channel. A full channel is normal: the clip waits for the next run.
+const isFull = (e) => /Scheduled posts limit reached/i.test(e.message);
+
+// Moves an already-sent clip's YouTube post to the time in schedule.json (remove + post again).
+// If it was removed but could not be posted again, the next run posts it.
+async function retimeYouTube(stem, ytAt, cfg, chans) {
+  const P = path.join(DIR, 'posted'), statePath = path.join(P, stem + '.state.json');
+  const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  const save = () => fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+  if (Date.parse(ytAt) < Date.now() + 5 * 60000) return true;   // its time has passed
+  const c = chans.find((x) => x.service === 'youtube');
+  if (!c) { log(`${stem} youtube: not connected in Buffer`); return false; }
+  try {
+    const id = /^buffer (\S+)/.exec(state.youtube || '')?.[1];
+    if (id) {
+      const post = await bufferGet(id);
+      if (post.status !== 'scheduled' || Date.parse(post.dueAt) === Date.parse(ytAt)) return true;
+      if (!(await fetch(state.hosted, { method: 'HEAD' })).ok) throw new Error('video link not reachable - left as it was');
+      const r = (await bq('mutation($i: DeletePostInput!) { deletePost(input: $i) { __typename ... on VoidMutationError { message } } }', { i: { id } })).deletePost;
+      if (r.__typename !== 'DeletePostSuccess') throw new Error(r.message || r.__typename);
+      delete state.youtube; save();
+    } else if (state.youtube) return true;   // removed on purpose
+    const meta = JSON.parse(fs.readFileSync(path.join(P, stem + '.json'), 'utf8'));
+    let title = meta.title;
+    if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
+    state.youtube = `buffer ${await bufferPost({ channel: c, url: state.hosted, text: meta.caption || title, title, dueAt: ytAt })}`;
+    save();
+    log(`${stem} youtube: moved to ${bufferPost.last.dueAt}`);
+    return true;
+  } catch (e) { log(`${stem} youtube: could not move - ${e.message}`); return isFull(e); }
+}
+
 // Sends the clips listed in schedule.json ({"<clip name>": "now" | "<UTC ISO time>"}) to Buffer,
 // which publishes them by itself at that time. Safe to re-run: a platform already sent is skipped.
 async function runPlan(cfg) {
@@ -523,8 +556,14 @@ async function runPlan(cfg) {
   const services = ['youtube', 'instagram', 'tiktok'];
   const chans = (await bufferChannels()).filter((c) => services.includes(c.service) && !c.isLocked);
   let bad = 0;
+  const full = new Set();   // channels with no free slot in this run
+  // Last clip first, so a post never moves onto a day still held by the next clip.
+  for (const [stem, when] of Object.entries(plan).reverse()) {
+    if (when.includes('|youtube=') && fs.existsSync(path.join(P, stem + '.state.json')))
+      if (!(await retimeYouTube(stem, new Date(when.split('|youtube=')[1]).toISOString(), cfg, chans))) bad++;
+  }
   for (let [stem, when] of Object.entries(plan)) {
-    // "<time>|youtube=<time>": a different time for YouTube (it allows 1 post per Israel day).
+    // "<time>|youtube=<time>": a different time for YouTube (it allows 1 post per rolling 24 hours).
     let ytWhen = null;
     if (when.includes('|youtube=')) [when, ytWhen] = when.split('|youtube=');
     if (when.startsWith('retry:')) { if (!(await retryFailed(stem, new Date(when.slice(6)).toISOString(), cfg, services, chans))) bad++; continue; }
@@ -539,25 +578,28 @@ async function runPlan(cfg) {
     let title = meta.title;
     if (cfg.youtube?.add_shorts_tag && !/#shorts/i.test(title)) title = `${title} #Shorts`.slice(0, 100);
     log(`--- ${stem} (${dueAt ? 'scheduled for ' + dueAt : 'now'}) ---`);
+    if (services.every((k) => state[k] || full.has(k))) continue;   // nothing can be sent for it now
     let url;
     try { url = await hostVideo(file, true); } catch (e) { log(`${stem}: ${e.message} - will try again next run`); bad++; continue; }
     if (dueAt && !url.startsWith('https://raw.githubusercontent.com/')) { log('No permanent video link - not scheduled'); bad++; continue; }
     state.hosted = url; state.hostedAt = Date.now();
     for (const svc of services) {
-      if (state[svc]) continue;
+      if (state[svc] || full.has(svc)) continue;
       const c = chans.find((x) => x.service === svc);
-      if (!c) { log(`${svc}: FAILED - not connected in Buffer`); continue; }
+      if (!c) { bad++; log(`${svc}: FAILED - not connected in Buffer`); continue; }
       try {
         const due = svc === 'youtube' && ytWhen ? new Date(ytWhen).toISOString() : dueAt;
         state[svc] = `buffer ${await bufferPost({ channel: c, url, text: meta.caption || title, title, dueAt: due })}`;
         log(`${svc}: OK (${c.displayName || c.name}) status=${bufferPost.last.status} dueAt=${bufferPost.last.dueAt}`);
-      } catch (e) { log(`${svc}: FAILED - ${e.message}`); }
+      } catch (e) {
+        if (isFull(e)) { full.add(svc); log(`${svc}: Buffer is full (10 scheduled) - the rest waits for the next run`); } else { bad++; log(`${svc}: FAILED - ${e.message}`); }
+      }
       fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
     }
     if (services.every((k) => state[k])) {
       for (const x of ['.mp4', '.json', '.state.json']) if (fs.existsSync(path.join(Q, stem + x))) fs.renameSync(path.join(Q, stem + x), path.join(P, stem + x));
       log(`${stem}: sent to Buffer on all platforms.`);
-    } else bad++;
+    }
   }
   // Show where every clip sent from here stands in Buffer.
   if (Object.values(plan).some((v) => v === 'delete' || v === 'status')) {
