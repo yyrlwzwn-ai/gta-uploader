@@ -871,3 +871,47 @@
 [2026-12-28 08:07:49] status 1208-jr-love-you: youtube=scheduled 2027-01-04T22:20:00.000Z | instagram=scheduled 2027-01-04T21:00:00.000Z | tiktok=scheduled 2027-01-04T21:00:00.000Z
 [2026-12-28 08:07:49] status 1209-jr-snap-streak: youtube=scheduled 2027-01-05T22:30:00.000Z | instagram=scheduled 2027-01-05T22:30:00.000Z | tiktok=scheduled 2027-01-05T22:30:00.000Z
 [2026-12-28 08:07:50] status 1210-jr-ring-first: youtube=scheduled 2027-01-06T22:40:00.000Z | instagram=scheduled 2027-01-06T19:00:00.000Z | tiktok=scheduled 2027-01-06T19:00:00.000Z
+[2026-12-29 08:03:49] --- 1211-jr-eye-contact (scheduled for 2027-01-07T21:00:00.000Z) ---
+[2026-12-29 08:03:50] youtube: OK (KpiTan) status=scheduled dueAt=2027-01-07T22:50:00.000Z
+[2026-12-29 08:03:51] instagram: OK (real_kpitan) status=scheduled dueAt=2027-01-07T21:00:00.000Z
+[2026-12-29 08:03:51] tiktok: OK (gta_6_foryou) status=scheduled dueAt=2027-01-07T21:00:00.000Z
+[2026-12-29 08:03:51] 1211-jr-eye-contact: sent to Buffer on all platforms.
+[2026-12-29 08:03:51] --- 1212-jr-spray-tan (scheduled for 2027-01-08T22:30:00.000Z) ---
+[2026-12-29 08:03:52] youtube: Buffer is full (10 scheduled) - the rest waits for the next run
+[2026-12-29 08:03:52] instagram: Buffer is full (10 scheduled) - the rest waits for the next run
+[2026-12-29 08:03:52] tiktok: Buffer is full (10 scheduled) - the rest waits for the next run
+[2026-12-29 08:03:52] --- 1213-jr-clip-farming (scheduled for 2027-01-09T19:00:00.000Z) ---
+[2026-12-29 08:03:52] --- 1214-jr-no-mod (scheduled for 2027-01-10T21:00:00.000Z) ---
+[2026-12-29 08:03:52] --- 1215-jr-club-pov (scheduled for 2027-01-11T22:30:00.000Z) ---
+[2026-12-29 08:03:52] --- 1216-jr-top-three (scheduled for 2027-01-12T19:00:00.000Z) ---
+[2026-12-29 08:03:52] --- 1217-jr-shoe-fits (scheduled for 2027-01-13T21:00:00.000Z) ---
+[2026-12-29 08:03:52] --- 1218-jr-territory (scheduled for 2027-01-14T22:30:00.000Z) ---
+[2026-12-29 08:03:52] --- 1219-jr-body-count (scheduled for 2027-01-15T19:00:00.000Z) ---
+[2026-12-29 08:03:52] --- 1220-jr-saved-it (scheduled for 2027-01-16T21:00:00.000Z) ---
+[2026-12-29 08:03:53] 1104-xqc-ethan-call youtube: retry waits for a free Buffer slot
+[2026-12-29 08:03:54] status 1101-trainwreck-max-win: youtube=sent https://www.youtube.com/shorts/OCURMQKS0oE | instagram=sent https://www.instagram.com/reel/Dg9TJiOvaiW/ | tiktok=error (The media for this post hit some delays while processing. Please retry the post or reach out to support at hello@buffer.com so we can help.)
+[2026-12-29 08:03:54] status 1102-adin-vegas-jet: youtube=sent https://www.youtube.com/shorts/UBu3Mce_m3k | instagram=sent https://www.instagram.com/reel/Dg-vJoLyQWo/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7719608305756294421?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:54] status 1103-trainwreck-multi-hit: youtube=removed from Buffer (6b20d31856bbeac7780b6acd) | instagram=removed from Buffer (6b20d319eb329bc9ebc8e9c7) | tiktok=removed from Buffer (6b20d31956bbeac7780b6ace)
+[2026-12-29 08:03:55] status 1104-xqc-ethan-call: youtube=error (This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel.) | instagram=sent https://www.instagram.com/reel/DhEQeokCKVE/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7720404143705181448?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:55] status 1105-clav-weight-guess: youtube=sent https://www.youtube.com/shorts/fttz784Bd-Q | instagram=sent https://www.instagram.com/reel/DhGdyEVPlb6/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7720722090038414612?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:55] status 1106-tw-destiny-wife: youtube=sent https://www.youtube.com/shorts/GOhKB7yndrg | instagram=sent https://www.instagram.com/reel/DhJQCBYBxR8/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7721123598068419841?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:56] status 1107-xqc-caller: youtube=sent https://www.youtube.com/shorts/HdS2sx57V6I | instagram=sent https://www.instagram.com/reel/DhL-3LDhLeb/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7721517428894682420?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:56] status 1108-tw-full-screen: youtube=removed from Buffer (6b20d35c08e878e28e76a223) | instagram=removed from Buffer (6b20d32308e878e28e768e8a) | tiktok=removed from Buffer (6b20d32354d6a426baa05912)
+[2026-12-29 08:03:56] status 1109-clav-wrong-question: youtube=sent https://www.youtube.com/shorts/mXsQ6xf0b9Y | instagram=sent https://www.instagram.com/reel/DhQ-rivhsjv/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7722237036605771014?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:56] status 1110-tw-adin-destiny-fight: youtube=sent https://www.youtube.com/shorts/laz5o308wcc | instagram=sent https://www.instagram.com/reel/DhTtScmqcaE/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7722630592323734802?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:57] status 1111-xqc-documentary: youtube=sent https://www.youtube.com/shorts/inL4Wtwkx40 | instagram=sent https://www.instagram.com/reel/DhV6pXkzYrA/ | tiktok=error (The media for this post hit some delays while processing. Please retry the post or reach out to support at hello@buffer.com so we can help.)
+[2026-12-29 08:03:57] status 1201-jr-official: youtube=error (This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel.) | instagram=sent https://www.instagram.com/reel/DhgNvLEI0Oa/ | tiktok=sent https://tiktok.com/@gta_6_foryou/video/7724432960635587858
+[2026-12-29 08:03:57] status 1201-personal-celsius: youtube=sent https://www.youtube.com/shorts/Q9dct3vsc5Q | instagram=sent https://www.instagram.com/reel/DgtGcWFB696/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7717066863758347541?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:58] status 1202-jr-cold-pool: youtube=scheduled 2026-12-29T21:20:00.000Z | instagram=scheduled 2026-12-29T21:00:00.000Z | tiktok=scheduled 2026-12-29T21:00:00.000Z
+[2026-12-29 08:03:58] status 1202-whose-girlfriend: youtube=sent https://www.youtube.com/shorts/fNi6GImLUnA | instagram=sent https://www.instagram.com/reel/Dgve2OMB7RX/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7717410213439016193?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:58] status 1203-jr-cinderella: youtube=scheduled 2026-12-30T21:30:00.000Z | instagram=scheduled 2026-12-30T22:30:00.000Z | tiktok=scheduled 2026-12-30T22:30:00.000Z
+[2026-12-29 08:03:59] status 1203-scar-on-her-lip: youtube=sent https://www.youtube.com/shorts/nT3xycM7PtM | instagram=sent https://www.instagram.com/reel/DgyR4BWq4yy/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7717813367469018420?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:59] status 1204-corrientes: youtube=sent https://www.youtube.com/shorts/ug3MNO3e9ZA | instagram=sent https://www.instagram.com/reel/Dg0oaKSpyjx/ | tiktok=sent https://www.tiktok.com/@real_kpitan/video/7718152329186348306?utm_campaign=tt4d_open_api&utm_source=7103819247981182978
+[2026-12-29 08:03:59] status 1204-jr-anyone: youtube=scheduled 2026-12-31T21:40:00.000Z | instagram=scheduled 2026-12-31T19:00:00.000Z | tiktok=scheduled 2026-12-31T19:00:00.000Z
+[2026-12-29 08:04:00] status 1205-jr-catfish-test: youtube=scheduled 2027-01-01T21:50:00.000Z | instagram=scheduled 2027-01-01T21:00:00.000Z | tiktok=scheduled 2027-01-01T21:00:00.000Z
+[2026-12-29 08:04:01] status 1206-jr-future-kids: youtube=scheduled 2027-01-02T22:00:00.000Z | instagram=scheduled 2027-01-02T22:30:00.000Z | tiktok=scheduled 2027-01-02T22:30:00.000Z
+[2026-12-29 08:04:01] status 1207-jr-roster: youtube=scheduled 2027-01-03T22:10:00.000Z | instagram=scheduled 2027-01-03T19:00:00.000Z | tiktok=scheduled 2027-01-03T19:00:00.000Z
+[2026-12-29 08:04:01] status 1208-jr-love-you: youtube=scheduled 2027-01-04T22:20:00.000Z | instagram=scheduled 2027-01-04T21:00:00.000Z | tiktok=scheduled 2027-01-04T21:00:00.000Z
+[2026-12-29 08:04:02] status 1209-jr-snap-streak: youtube=scheduled 2027-01-05T22:30:00.000Z | instagram=scheduled 2027-01-05T22:30:00.000Z | tiktok=scheduled 2027-01-05T22:30:00.000Z
+[2026-12-29 08:04:02] status 1210-jr-ring-first: youtube=scheduled 2027-01-06T22:40:00.000Z | instagram=scheduled 2027-01-06T19:00:00.000Z | tiktok=scheduled 2027-01-06T19:00:00.000Z
+[2026-12-29 08:04:02] status 1211-jr-eye-contact: youtube=scheduled 2027-01-07T22:50:00.000Z | instagram=scheduled 2027-01-07T21:00:00.000Z | tiktok=scheduled 2027-01-07T21:00:00.000Z
